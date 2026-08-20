@@ -7,2554 +7,351 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        /* ===== RESET & BASE ===== */
-        :root {
-            --primary: #0f3460;
-            --primary-light: #1a4a7a;
-            --secondary: #f7971e;
-            --success: #28a745;
-            --danger: #dc3545;
-            --warning: #ffc107;
-            --info: #17a2b8;
-            --purple: #6f42c1;
-            --pink: #e83e8c;
-            --teal: #20c997;
-            --bg-card: rgba(255,255,255,0.97);
-            --text-dark: #1a1a2e;
-            --text-muted: #6c757d;
-            --shadow: 0 15px 50px rgba(0,0,0,0.15);
-            --radius: 16px;
-            --radius-sm: 10px;
-            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
-        }
-        [data-theme="dark"] {
-            --bg-card: rgba(26,26,46,0.97);
-            --text-dark: #f0f0f0;
-            --text-muted: #adb5bd;
-            --primary: #4facfe;
-            --shadow: 0 15px 50px rgba(0,0,0,0.4);
-        }
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body {
-            font-family: 'Tahoma','Arial',sans-serif;
-            background: linear-gradient(135deg,#0c0c1d 0%,#1a1a3e 30%,#0f3460 70%,#16213e 100%);
-            min-height:100vh; padding:20px; background-attachment:fixed;
-        }
-        body::before {
-            content:''; position:fixed; top:0; left:0; width:100%; height:100%;
-            background: radial-gradient(ellipse at 20% 50%,rgba(15,52,96,0.3) 0%,transparent 60%),
-                        radial-gradient(ellipse at 80% 50%,rgba(118,75,162,0.2) 0%,transparent 60%);
-            pointer-events:none; z-index:0;
-        }
-        .container {
-            max-width:1400px; margin:0 auto; background:var(--bg-card); border-radius:24px;
-            padding:35px; box-shadow:var(--shadow); position:relative; z-index:1;
-            backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.08);
-            transition:var(--transition);
-        }
-        ::-webkit-scrollbar { width:8px; height:8px; }
-        ::-webkit-scrollbar-track { background:rgba(0,0,0,0.05); border-radius:10px; }
-        ::-webkit-scrollbar-thumb { background:var(--primary); border-radius:10px; }
-        ::-webkit-scrollbar-thumb:hover { background:var(--primary-light); }
-
-        /* ===== ANIMATIONS ===== */
-        @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(5deg); }
-        }
-        @keyframes glowPulse {
-            0%, 100% { box-shadow: 0 4px 20px rgba(247,151,30,0.35); }
-            50% { box-shadow: 0 4px 40px rgba(247,151,30,0.6); }
-        }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes heartBeat {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-        }
-        @keyframes shimmer {
-            0% { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulseRing {
-            0% { transform: scale(1); opacity: 1; }
-            100% { transform: scale(1.5); opacity: 0; }
-        }
-
-        /* ===== HEADER ===== */
-        .header {
-            text-align: center;
-            padding-bottom: 25px;
-            border-bottom: 3px solid var(--secondary);
-            margin-bottom: 30px;
-            position: relative;
-        }
-        .header .logo-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-        .header .logo-container .generator-icon {
-            font-size: 70px;
-            color: var(--secondary);
-            filter: drop-shadow(0 4px 20px rgba(247,151,30,0.3));
-            animation: float 3s ease-in-out infinite;
-            position: relative;
-        }
-        .header .logo-container .generator-icon::after {
-            content: '';
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            border: 3px solid var(--secondary);
-            opacity: 0.5;
-            animation: pulseRing 2s ease-in-out infinite;
-        }
-        .header .main-title {
-            color: var(--text-dark);
-            font-size: 48px;
-            font-weight: 900;
-            line-height: 1.2;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .header .main-title .title-text {
-            color: var(--text-dark);
-            font-size: 48px;
-            font-weight: 900;
-        }
-        .header .top-controls {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-top: 15px;
-            align-items: center;
-        }
-        .header .top-controls .theme-toggle {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 4px 15px rgba(15,52,96,0.3);
-        }
-        .header .top-controls .theme-toggle:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 8px 30px rgba(15,52,96,0.4); }
-        .header .top-controls .theme-toggle i { font-size:18px; }
-
-        /* ===== ALERT ===== */
-        .alert {
-            padding: 16px 22px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            display: none;
-            font-weight: 600;
-            font-size: 15px;
-            border-right: 5px solid;
-            animation: slideDown 0.5s ease;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .alert i { font-size: 20px; }
-        .alert-success { background: #d4edda; color: #155724; border-color: var(--success); display: flex; }
-        .alert-danger { background: #f8d7da; color: #721c24; border-color: var(--danger); display: flex; }
-        .alert-info { background: #d1ecf1; color: #0c5460; border-color: var(--info); display: flex; }
-        .alert-warning { background: #fff3cd; color: #856404; border-color: var(--warning); display: flex; }
-
-        /* ===== FORM CARDS ===== */
-        .form-card {
-            background: rgba(248,249,250,0.5);
-            border-radius: var(--radius);
-            padding: 22px 26px;
-            margin-bottom: 22px;
-            border: 1px solid rgba(0,0,0,0.05);
-            transition: var(--transition);
-            backdrop-filter: blur(5px);
-            animation: fadeInUp 0.6s ease forwards;
-        }
-        .form-card:nth-child(2) { animation-delay: 0.1s; }
-        .form-card:nth-child(3) { animation-delay: 0.2s; }
-        .form-card:nth-child(4) { animation-delay: 0.3s; }
-        .form-card:nth-child(5) { animation-delay: 0.4s; }
-        .form-card:nth-child(6) { animation-delay: 0.5s; }
-
-        [data-theme="dark"] .form-card { background: rgba(42,42,62,0.5); border-color: rgba(255,255,255,0.05); }
-        .form-card:hover { border-color: var(--secondary); box-shadow: 0 4px 20px rgba(0,0,0,0.05); transform: translateY(-2px); }
-        .form-card .card-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 2px solid var(--secondary);
-            padding-bottom: 10px;
-        }
-        .form-card .card-title i { font-size: 22px; color: var(--secondary); }
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 16px;
-        }
-        .form-grid .full-width { grid-column: 1 / -1; }
-        .form-group { display: flex; flex-direction: column; gap: 4px; }
-        .form-group label {
-            font-weight: 600;
-            color: var(--text-dark);
-            font-size: 13px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .form-group label i { color: var(--secondary); font-size: 14px; }
-        .form-group label .required { color: var(--danger); }
-        .form-control {
-            width: 100%;
-            padding: 11px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            transition: var(--transition);
-            background: white;
-            color: var(--text-dark);
-            font-family: inherit;
-        }
-        [data-theme="dark"] .form-control { background: #2a2a3e; border-color: #4a4a5e; color: #f0f0f0; }
-        .form-control:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 4px rgba(15,52,96,0.12);
-            transform: translateY(-1px);
-        }
-        .form-control.error { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(220,53,69,0.15); }
-        select.form-control {
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3460' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: left 14px center;
-            background-size: 18px;
-            padding-left: 44px;
-        }
-        [data-theme="dark"] select.form-control {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234facfe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-        }
-        textarea.form-control { resize: vertical; min-height: 60px; }
-        input[type="time"].form-control { padding: 11px 14px; }
-
-        /* ===== DATE PICKER WITH CALENDAR ICON ===== */
-        .date-input-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-        .date-input-wrapper .form-control {
-            padding-left: 45px;
-            flex: 1;
-        }
-        .date-input-wrapper .calendar-icon {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 18px;
-            color: var(--secondary);
-            cursor: pointer;
-            background: transparent;
-            border: none;
-            padding: 5px;
-            transition: var(--transition);
-            z-index: 2;
-        }
-        .date-input-wrapper .calendar-icon:hover {
-            transform: translateY(-50%) scale(1.15);
-            color: var(--primary);
-        }
-        .date-input-wrapper .calendar-icon:active {
-            transform: translateY(-50%) scale(0.9);
-        }
-        .date-input-wrapper .hidden-date-input {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            cursor: pointer;
-            z-index: 1;
-        }
-
-        /* ===== CYLINDERS ===== */
-        .cylinder-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .cylinder-side {
-            background: white;
-            border-radius: var(--radius-sm);
-            padding: 16px;
-            border: 1px solid #dee2e6;
-            transition: var(--transition);
-        }
-        [data-theme="dark"] .cylinder-side { background: #2a2a3e; border-color: #4a4a5e; }
-        .cylinder-side:hover { border-color: var(--secondary); box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-3px); }
-        .cylinder-side .side-title {
-            font-weight: 700;
-            text-align: center;
-            padding: 6px;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-        .cylinder-side .side-title.left { background: #d1ecf1; color: #0c5460; }
-        .cylinder-side .side-title.right { background: #fff3cd; color: #856404; }
-        .cylinder-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-        .cylinder-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: var(--bg-card);
-            border-radius: 8px;
-            padding: 8px 4px;
-            border: 1px solid #dee2e6;
-            position: relative;
-            transition: var(--transition);
-        }
-        [data-theme="dark"] .cylinder-item { border-color: #4a4a5e; }
-        .cylinder-item:hover {
-            border-color: var(--primary);
-            transform: scale(1.05);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        .cylinder-item .cyl-label { font-size: 9px; font-weight: 700; color: var(--text-muted); }
-        .cylinder-item input {
-            width: 100%;
-            max-width: 55px;
-            padding: 4px 2px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 11px;
-            text-align: center;
-            background: white;
-            color: var(--text-dark);
-            transition: var(--transition);
-        }
-        [data-theme="dark"] .cylinder-item input { background: #2a2a3e; border-color: #4a4a5e; color: #f0f0f0; }
-        .cylinder-item input:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(15,52,96,0.15);
-        }
-        .cylinder-item .cyl-icon { font-size: 20px; margin-top: 2px; }
-        .cylinder-item .cyl-temp-warning {
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background: var(--danger);
-            color: white;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            font-size: 9px;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            animation: pulse 1s infinite;
-        }
-        .cylinder-item .cyl-temp-warning.show { display: flex; }
-        .cylinder-item .cyl-temp-warning i { font-size: 10px; }
-
-        /* ===== STATUS ===== */
-        .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .status-item {
-            background: white;
-            border-radius: var(--radius-sm);
-            padding: 14px 18px;
-            border: 1px solid #e9ecef;
-            transition: var(--transition);
-        }
-        [data-theme="dark"] .status-item { background: #2a2a3e; border-color: #3a3a4e; }
-        .status-item:hover {
-            border-color: var(--secondary);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-        .status-item .status-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 6px;
-        }
-        .status-item .status-header .status-label {
-            font-weight: 700;
-            font-size: 14px;
-            color: var(--text-dark);
-            flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .status-item .status-header .status-label i { font-size: 16px; }
-        .status-item .status-header .status-checkboxes { display: flex; gap: 12px; align-items: center; }
-        .custom-radio {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-            user-select: none;
-            font-weight: 600;
-            font-size: 13px;
-            color: var(--text-dark);
-            transition: var(--transition);
-        }
-        .custom-radio input[type="radio"] { display: none; }
-        .custom-radio .radio-mark {
-            width: 22px;
-            height: 22px;
-            border: 2px solid #dee2e6;
-            border-radius: 50%;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: var(--transition);
-            flex-shrink: 0;
-        }
-        [data-theme="dark"] .custom-radio .radio-mark { background: #2a2a3e; border-color: #4a4a5e; }
-        .custom-radio input[type="radio"]:checked + .radio-mark {
-            border-color: var(--success);
-            background: var(--success);
-            box-shadow: 0 0 20px rgba(40,167,69,0.3);
-        }
-        .custom-radio input[type="radio"]:checked + .radio-mark::after {
-            content: '';
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: white;
-        }
-        .custom-radio.danger input[type="radio"]:checked + .radio-mark {
-            border-color: var(--danger);
-            background: var(--danger);
-            box-shadow: 0 0 20px rgba(220,53,69,0.3);
-        }
-        .custom-radio .radio-label { font-size: 11px; color: var(--text-muted); }
-        .status-item .status-detail { margin-top: 6px; }
-        .status-item .status-detail input,
-        .status-item .status-detail textarea {
-            width: 100%;
-            padding: 6px 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 12px;
-            background: white;
-            color: var(--text-dark);
-            transition: var(--transition);
-        }
-        [data-theme="dark"] .status-item .status-detail input,
-        [data-theme="dark"] .status-item .status-detail textarea { background: #1a1a2e; border-color: #4a4a5e; color: #f0f0f0; }
-        .status-item .status-detail input:focus,
-        .status-item .status-detail textarea:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(15,52,96,0.12);
-        }
-
-        /* ===== BUTTONS ===== */
-        .btn {
-            padding: 14px 28px;
-            border: none;
-            border-radius: var(--radius-sm);
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition);
-            width: 100%;
-            margin-top: 6px;
-            letter-spacing: 0.3px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            position: relative;
-            overflow: hidden;
-        }
-        .btn::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            transition: width 0.6s, height 0.6s, top 0.6s, left 0.6s;
-        }
-        .btn:active::after {
-            width: 400px;
-            height: 400px;
-            top: -150px;
-            left: -150px;
-        }
-        .btn i { font-size: 18px; }
-        .btn:hover { transform:translateY(-3px); box-shadow:0 8px 30px rgba(0,0,0,0.2); }
-        .btn:active { transform:scale(0.97); }
-        .btn-success { background:linear-gradient(135deg,#11998e,#38ef7d); color:white; }
-        .btn-info { background:linear-gradient(135deg,#4facfe,#00f2fe); color:white; }
-        .btn-danger { background:linear-gradient(135deg,#eb3349,#f45c43); color:white; }
-        .btn-warning { background:linear-gradient(135deg,var(--secondary),#ffd200); color:var(--text-dark); }
-        .btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:white; }
-        .btn-purple { background:linear-gradient(135deg,var(--purple),#a855f7); color:white; }
-        .btn-teal { background:linear-gradient(135deg,var(--teal),#34d399); color:white; }
-        .btn-pink { background:linear-gradient(135deg,var(--pink),#f472b6); color:white; }
-        .btn-sm { padding:6px 14px; font-size:12px; width:auto; margin:2px; border-radius:8px; }
-        .btn-sm i { font-size:13px; }
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 10px;
-        }
-        .btn-group .btn { flex: 1; min-width: 120px; margin: 0; }
-        .btn-edit {
-            background: var(--secondary);
-            color: #1a1a2e;
-            border: none;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .btn-edit:hover { transform:scale(1.05); box-shadow:0 4px 15px rgba(247,151,30,0.3); }
-        .btn-edit i { font-size: 14px; }
-
-        /* ===== FUEL METER SECTION ===== */
-        .fuel-meter-section {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            padding: 8px 0;
-        }
-        .fuel-meter-section .meter-value {
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--primary);
-            background: #e8edf5;
-            padding: 4px 18px;
-            border-radius: 30px;
-            min-width: 70px;
-            text-align: center;
-            display: inline-block;
-        }
-        .fuel-meter-section .meter-input {
-            width: 120px;
-            padding: 6px 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 700;
-            text-align: center;
-            background: white;
-            color: var(--text-dark);
-        }
-        .fuel-meter-section .meter-input:focus {
-            border-color: var(--primary);
-            outline: none;
-        }
-        .fuel-meter-section .meter-input:disabled {
-            background: #f0f0f0;
-            color: var(--text-muted);
-            cursor: not-allowed;
-        }
-        [data-theme="dark"] .fuel-meter-section .meter-input { background: #2a2a3e; border-color: #4a4a5e; color: #f0f0f0; }
-        [data-theme="dark"] .fuel-meter-section .meter-input:disabled { background: #3a3a4e; }
-        .fuel-meter-section .btn-sm { width: auto; margin: 0; }
-
-        /* ===== STATS ===== */
-        .stats-section {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin: 25px 0;
-        }
-        .stat-card {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 18px 15px;
-            border-radius: var(--radius-sm);
-            text-align: center;
-            transition: var(--transition);
-            cursor: default;
-            position: relative;
-            overflow: hidden;
-            animation: fadeInUp 0.6s ease forwards;
-        }
-        .stat-card:nth-child(1) { animation-delay: 0.1s; }
-        .stat-card:nth-child(2) { animation-delay: 0.2s; }
-        .stat-card:nth-child(3) { animation-delay: 0.3s; }
-        .stat-card:nth-child(4) { animation-delay: 0.4s; }
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
-            pointer-events: none;
-        }
-        .stat-card::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--secondary), transparent);
-            animation: shimmer 3s ease-in-out infinite;
-            background-size: 200% auto;
-        }
-        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
-        .stat-card .stat-icon { font-size: 28px; display: block; margin-bottom: 4px; }
-        .stat-card .stat-number { font-size: 30px; font-weight: 900; display: block; }
-        .stat-card .stat-label { font-size: 12px; opacity: 0.8; margin-top: 4px; display: block; }
-        .stat-card.gold { background: linear-gradient(135deg, #f7971e, #ffd200); color: #1a1a2e; }
-        .stat-card.green { background: linear-gradient(135deg, #11998e, #38ef7d); color: white; }
-        .stat-card.purple { background: linear-gradient(135deg, #6f42c1, #a855f7); color: white; }
-        .stat-card.pink { background: linear-gradient(135deg, #e83e8c, #f472b6); color: white; }
-
-        /* ===== REPORTS ===== */
-        .reports-section { margin-top:35px; padding-top:25px; border-top:4px solid var(--secondary); }
-        .reports-header {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-        }
-        .reports-header h2 {
-            flex: 1;
-            font-size: 20px;
-            color: var(--text-dark);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .reports-header h2 i { color: var(--secondary); }
-        .reports-header .search-box { flex: 1; min-width: 200px; position: relative; }
-        .reports-header .search-box i {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-        }
-        .reports-header .search-box input {
-            width: 100%;
-            padding: 10px 15px 10px 45px;
-            border: 2px solid #e0e0e0;
-            border-radius: var(--radius-sm);
-            font-size: 13px;
-            background: #f8f9fa;
-            color: var(--text-dark);
-            transition: var(--transition);
-        }
-        [data-theme="dark"] .reports-header .search-box input { background: #2a2a3e; border-color: #4a4a5e; color: #f0f0f0; }
-        .reports-header .search-box input:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(15,52,96,0.12);
-        }
-        .count-badge {
-            background: var(--primary);
-            color: white;
-            padding: 3px 16px;
-            border-radius: 30px;
-            font-size: 14px;
-            font-weight: 700;
-        }
-        .reports-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .reports-actions .btn { width: auto; padding: 9px 20px; font-size: 13px; margin: 0; }
-
-        /* ===== TABLE ===== */
-        .table-container {
-            max-height: 500px;
-            overflow-y: auto;
-            border-radius: var(--radius-sm);
-            border: 2px solid #e9ecef;
-        }
-        [data-theme="dark"] .table-container { border-color: #3a3a4e; }
-        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        table thead { position: sticky; top: 0; z-index: 10; }
-        table th {
-            background: var(--primary);
-            color: white;
-            padding: 12px 8px;
-            text-align: center;
-            font-size: 11px;
-            white-space: nowrap;
-            font-weight: 700;
-        }
-        table th i { margin-left: 5px; }
-        table td {
-            padding: 10px 8px;
-            text-align: center;
-            border-bottom: 1px solid #e9ecef;
-            vertical-align: middle;
-            font-size: 11px;
-            color: var(--text-dark);
-        }
-        [data-theme="dark"] table td { border-color: #3a3a4e; color: #f0f0f0; }
-        table tr:nth-child(even) { background: #f8f9fa; }
-        [data-theme="dark"] table tr:nth-child(even) { background: #2a2a3e; }
-        table tr:hover { background: #e8edf5; }
-        [data-theme="dark"] table tr:hover { background: #3a3a4e; }
-        .badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 10px; font-weight: 700; }
-        .badge-shift { background: var(--primary); color: white; }
-        .status-badge {
-            display: inline-block;
-            padding: 4px 14px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .status-normal { background: #d4edda; color: #155724; }
-        .status-alert { background: #f8d7da; color: #721c24; }
-        .action-btns { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
-        .empty-message { text-align: center; padding: 50px 20px; color: var(--text-muted); }
-        .empty-message i { font-size: 50px; display: block; margin-bottom: 10px; }
-        .fuel-meter-badge {
-            background: var(--secondary);
-            color: #1a1a2e;
-            padding: 2px 14px;
-            border-radius: 30px;
-            font-weight: 700;
-            font-size: 12px;
-            display: inline-block;
-        }
-
-        /* ===== MODAL ===== */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.65);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(8px);
-        }
-        .modal-overlay.active { display: flex; }
-        .modal {
-            background: white;
-            border-radius: 22px;
-            padding: 32px;
-            max-width: 900px;
-            width: 95%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 30px 100px rgba(0,0,0,0.5);
-            animation: modalIn 0.3s ease;
-        }
-        [data-theme="dark"] .modal { background: #1a1a2e; color: #f0f0f0; }
-        @keyframes modalIn { from{opacity:0;transform:scale(0.9) translateY(30px)} to{opacity:1;transform:scale(1) translateY(0)} }
-        .modal-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--primary);
-            text-align: center;
-            border-bottom: 3px solid var(--secondary);
-            padding-bottom: 14px;
-            margin-bottom: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-        }
-        .modal-title i { color: var(--secondary); }
-        .modal-body { overflow-x: auto; }
-        .modal-body .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .modal-body .detail-table td { padding: 8px 12px; border: 1px solid #dee2e6; text-align: right; vertical-align: middle; }
-        [data-theme="dark"] .modal-body .detail-table td { border-color: #3a3a4e; }
-        .modal-body .detail-table .label-cell { font-weight: 700; background: #f8f9fa; width: 30%; }
-        [data-theme="dark"] .modal-body .detail-table .label-cell { background: #2a2a3e; }
-        .modal-body .detail-table .section-row td { background: var(--primary); color: white; font-weight: 700; text-align: center; }
-        .modal-body .detail-table .status-ok { color: var(--success); font-weight: 700; }
-        .modal-body .detail-table .status-notok { color: var(--danger); font-weight: 700; }
-        .modal-body .detail-table .warning-text {
-            background: #fff3cd;
-            padding: 8px 12px;
-            border-radius: 8px;
-            border-right: 4px solid var(--warning);
-            color: #856404;
-        }
-        [data-theme="dark"] .modal-body .detail-table .warning-text { background: #3a3a2e; color: #ffd200; }
-        .modal-actions { display: flex; gap: 12px; margin-top: 20px; justify-content: center; }
-        .modal-actions .btn { flex: 0 1 auto; min-width: 120px; margin: 0; }
-
-        /* ===== IMAGE MODAL ===== */
-        .image-modal-content { padding: 10px 0; }
-        .image-modal-content .form-group { margin-bottom: 15px; }
-        .image-modal-content label {
-            font-weight: 600;
-            display: block;
-            margin-bottom: 5px;
-            color: var(--text-dark);
-        }
-        .image-modal-content input {
-            width: 100%;
-            padding: 10px 14px;
-            border: 2px solid #e0e0e0;
-            border-radius: var(--radius-sm);
-            font-size: 14px;
-            background: white;
-            color: var(--text-dark);
-            font-family: inherit;
-        }
-        [data-theme="dark"] .image-modal-content input { background: #2a2a3e; border-color: #4a4a5e; color: #f0f0f0; }
-        .image-modal-content input:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(15,52,96,0.12);
-        }
-        .image-modal-content .time-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        .image-modal-content .time-group label { font-size: 12px; font-weight: 600; }
-        .image-modal-content .info-box {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 10px;
-            padding: 10px;
-            background: rgba(247,151,30,0.1);
-            border-radius: 8px;
-            border-right: 3px solid var(--secondary);
-        }
-
-        /* ===== IMAGE PREVIEW ===== */
-        #image-preview-container {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.85);
-            z-index: 3000;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(4px);
-            flex-direction: column;
-            padding: 20px;
-        }
-        #image-preview-container.active { display: flex; }
-        #image-preview-container .preview-box {
-            background: white;
-            border-radius: 16px;
-            padding: 20px;
-            max-width: 95%;
-            max-height: 90vh;
-            overflow-y: auto;
-            overflow-x: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            width: auto;
-            min-width: 300px;
-        }
-        #image-preview-container .preview-box img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-            display: block;
-            margin: 0 auto;
-        }
-        #image-preview-container .preview-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        #image-preview-container .preview-actions .btn { width: auto; min-width: 140px; margin: 0; }
-
-        /* ===== REPORT CONTENT ===== */
-        #report-content {
-            display: none;
-            direction: rtl;
-            font-family: 'Tahoma', 'Arial', sans-serif;
-            padding: 20px;
-            background: white;
-            width: auto;
-            margin: 0 auto;
-            overflow: hidden;
-            box-sizing: border-box;
-        }
-        #report-content .report-header {
-            text-align: center;
-            border-bottom: 3px solid #0f3460;
-            padding-bottom: 12px;
-            margin-bottom: 15px;
-        }
-        #report-content .report-header h1 {
-            color: #0f3460;
-            font-size: 24px;
-            margin: 0;
-        }
-        #report-content .report-header .sub {
-            color: #6c757d;
-            font-size: 14px;
-        }
-        #report-content .report-header .range {
-            color: #0f3460;
-            font-weight: bold;
-            font-size: 14px;
-            margin-top: 4px;
-        }
-        #report-content .report-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 11px;
-            margin-top: 8px;
-            table-layout: auto;
-        }
-        #report-content .report-table th {
-            background: #0f3460;
-            color: white;
-            padding: 6px 8px;
-            border: 1px solid #0f3460;
-            text-align: center;
-            font-weight: bold;
-            font-size: 10px;
-            white-space: nowrap;
-        }
-        #report-content .report-table td {
-            padding: 5px 8px;
-            border: 1px solid #dee2e6;
-            text-align: center;
-            font-size: 10px;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-        #report-content .report-table .label-cell {
-            font-weight: bold;
-            background: #f8f9fa;
-            color: #1a1a2e;
-        }
-        #report-content .report-table .status-ok { color: #28a745; font-weight: bold; }
-        #report-content .report-table .status-notok { color: #dc3545; font-weight: bold; }
-        #report-content .report-footer {
-            text-align: center;
-            margin-top: 15px;
-            padding-top: 8px;
-            border-top: 1px solid #dee2e6;
-            color: #6c757d;
-            font-size: 11px;
-        }
-        #report-content .shift-title {
-            background: #f7971e;
-            color: #1a1a2e;
-            padding: 5px 14px;
-            border-radius: 4px;
-            font-weight: bold;
-            font-size: 15px;
-            margin: 12px 0 6px 0;
-            display: inline-block;
-        }
-        #report-content .avg-row {
-            background: #e8edf5;
-            font-weight: bold;
-        }
-        #report-content .cyl-temps {
-            font-size: 8px;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-        /* ===== FOOTER ===== */
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 18px;
-            border-top: 2px solid #e9ecef;
-            color: var(--text-muted);
-            font-size: 12px;
-            transition: var(--transition);
-        }
-        [data-theme="dark"] .footer { border-color: #3a3a4e; }
-        .footer .company { font-weight: 700; color: var(--primary); }
-        .footer i { color: var(--secondary); }
-
-        .footer .developer {
-            margin-top: 5px;
-            font-size: 13px;
-            color: var(--text-dark);
-            font-weight: 600;
-            letter-spacing: 1px;
-            background: linear-gradient(135deg, var(--secondary), #ffd200);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 20px;
-            border: 1px solid var(--secondary);
-        }
-        .footer .developer i {
-            -webkit-text-fill-color: var(--secondary);
-            color: var(--secondary);
-            margin: 0 5px;
-        }
-        .footer .developer .heart {
-            color: var(--danger);
-            -webkit-text-fill-color: var(--danger);
-            animation: heartBeat 1.5s ease-in-out infinite;
-            display: inline-block;
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 992px) {
-            .status-grid { grid-template-columns: 1fr; }
-            .cylinder-wrapper { grid-template-columns: 1fr; }
-            .stats-section { grid-template-columns: repeat(2, 1fr); }
-            .header .main-title { font-size: 36px; }
-            .header .main-title .title-text { font-size: 36px; }
-        }
-        @media (max-width: 768px) {
-            .container { padding: 18px; }
-            .header .main-title { font-size: 28px; }
-            .header .main-title .title-text { font-size: 28px; }
-            .form-grid { grid-template-columns: 1fr; }
-            .btn-group { flex-direction: column; }
-            .btn-group .btn { width: 100%; }
-            .reports-header { flex-direction: column; align-items: stretch; }
-            .reports-actions .btn { width: 100%; }
-            .modal { padding: 20px; }
-            .modal-actions { flex-direction: column; align-items: center; }
-            .modal-actions .btn { width: 100%; }
-            .top-controls { flex-direction: column; align-items: stretch; }
-            .cylinder-row { grid-template-columns: repeat(4, 1fr); }
-            .cylinder-item input { max-width: 40px; font-size: 10px; }
-            .custom-radio .radio-mark { width: 18px; height: 18px; font-size: 12px; }
-            .stats-section { grid-template-columns: 1fr 1fr; }
-            .image-modal-content .time-group { grid-template-columns: 1fr; }
-            .header .logo-container .generator-icon { font-size: 50px; }
-            .fuel-meter-section { flex-direction: column; align-items: stretch; }
-            .fuel-meter-section .meter-input { width: 100%; }
-        }
-        @media (max-width: 480px) {
-            .container { padding: 12px; }
-            .header .main-title { font-size: 22px; }
-            .header .main-title .title-text { font-size: 22px; }
-            .header .logo-container .generator-icon { font-size: 40px; }
-            .stats-section { grid-template-columns: 1fr 1fr; }
-            .cylinder-row { grid-template-columns: repeat(2, 1fr); }
-            .stat-card .stat-number { font-size: 22px; }
-        }
-        @media print {
-            body { background: white !important; padding: 0 !important; }
-            body::before { display: none !important; }
-            .container { box-shadow: none !important; border-radius: 0 !important; padding: 20px !important; background: white !important; }
-            .btn, .btn-group, .reports-actions, .top-controls, .stats-section, .action-btns { display: none !important; }
-            .table-container { max-height: none !important; overflow: visible !important; }
-            .modal-overlay { display: none !important; }
-        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:Tahoma,Arial;background:linear-gradient(135deg,#0c0c1d,#1a1a3e,#0f3460,#16213e);min-height:100vh;padding:15px}
+        #app{max-width:800px;margin:0 auto;background:rgba(255,255,255,0.95);border-radius:20px;padding:20px;box-shadow:0 15px 50px rgba(0,0,0,0.2)}
+        h1{color:#0f3460;text-align:center;border-bottom:3px solid #f7971e;padding-bottom:15px;font-size:24px}
+        .form-box{background:#fff;padding:15px;border-radius:10px;margin:20px 0;border:2px solid #0f3460}
+        .form-box select,.form-box input{width:100%;padding:10px;border-radius:8px;border:2px solid #0f3460;margin:5px 0 15px 0;font-size:14px}
+        .form-box label{font-weight:bold;display:block;margin-top:5px}
+        .btn-save{width:100%;padding:15px;background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:18px;cursor:pointer}
+        .table-box{background:#fff;padding:15px;border-radius:10px;margin:20px 0;border:2px solid #0f3460;overflow-x:auto}
+        table{width:100%;border-collapse:collapse;font-size:12px}
+        table th{background:#0f3460;color:#fff;padding:10px 8px;border:1px solid #ddd}
+        table td{padding:8px;border:1px solid #ddd;text-align:center}
+        .stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin:20px 0}
+        .stats div{padding:15px;border-radius:10px;text-align:center}
+        .stats .num{font-size:24px;font-weight:900}
+        .stats .label{font-size:11px}
+        .status-ok{color:green;font-weight:bold}
+        .status-notok{color:red;font-weight:bold}
+        @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}}
     </style>
 </head>
 <body>
-
-<div class="container" id="app">
-    <!-- ===== HEADER ===== -->
-    <div class="header">
-        <div class="logo-container">
-            <div class="generator-icon">
-                <i class="fas fa-industry"></i>
-                <i class="fas fa-bolt" style="position:relative;font-size:30px;margin-right:-30px;color:#ffd200;"></i>
-            </div>
+<div id="app">
+    <h1>⚡ نیروگاه برق کاغذ پارس</h1>
+    
+    <div class="form-box">
+        <h3 style="color:#0f3460;">📝 ثبت اطلاعات</h3>
+        
+        <label>👤 اپراتور:</label>
+        <select id="operator">
+            <option value="سجاد تمیمی">سجاد تمیمی</option>
+            <option value="رضا مرادی">رضا مرادی</option>
+            <option value="علی مسحنه">علی مسحنه</option>
+        </select>
+        
+        <label>📅 تاریخ شمسی:</label>
+        <input type="text" id="shamsiDate" placeholder="مثلاً 1400/01/01">
+        
+        <label>⏰ ساعت:</label>
+        <input type="time" id="recordTime">
+        
+        <label>🔄 شیفت کاری:</label>
+        <select id="shift">
+            <option value="A">شیفت A</option>
+            <option value="B">شیفت B</option>
+            <option value="C">شیفت C</option>
+        </select>
+        
+        <label>🔌 ژنراتور:</label>
+        <select id="generator">
+            <option value="G1">G1</option>
+            <option value="G2">G2</option>
+            <option value="G3">G3</option>
+        </select>
+        
+        <label>⚡ توان خروجی (kW):</label>
+        <input type="number" id="power" placeholder="مثلاً 7.5" step="0.01">
+        
+        <label>📝 وضعیت:</label>
+        <select id="status">
+            <option value="normal">✅ نرمال</option>
+            <option value="abnormal">❌ غیر نرمال</option>
+        </select>
+        
+        <label>📝 توضیحات:</label>
+        <input type="text" id="description" placeholder="توضیحات اضافی...">
+        
+        <button class="btn-save" onclick="saveData()">✅ ثبت اطلاعات</button>
+    </div>
+    
+    <div class="stats">
+        <div style="background:linear-gradient(135deg,#f7971e,#ffd200);">
+            <div class="num" id="statPower">0</div>
+            <div class="label">میانگین توان</div>
         </div>
-        <div class="main-title">
-            <span class="title-text">نیروگاه برق شرکت کاغذ پارس</span>
+        <div style="background:linear-gradient(135deg,#e83e8c,#f472b6);color:#fff;">
+            <div class="num" id="statAlerts">0</div>
+            <div class="label">هشدارها</div>
         </div>
-        <div class="top-controls">
-            <button class="theme-toggle" onclick="app.toggleTheme()">
-                <i id="themeIcon" class="fas fa-moon"></i>
-                <span id="themeText">تم تاریک</span>
-            </button>
+        <div style="background:linear-gradient(135deg,#11998e,#38ef7d);color:#fff;">
+            <div class="num" id="statTotal">0</div>
+            <div class="label">کل ثبت‌ها</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#6f42c1,#a855f7);color:#fff;">
+            <div class="num" id="statOperator">0</div>
+            <div class="label">اپراتورها</div>
         </div>
     </div>
-
-    <!-- ===== ALERT ===== -->
-    <div id="alert" class="alert"></div>
-
-    <!-- ===== FORM ===== -->
-    <form id="form" onsubmit="return false;">
-        <!-- Card 1: اطلاعات اصلی -->
-        <div class="form-card">
-            <div class="card-title"><i class="fas fa-clipboard-list"></i> اطلاعات اصلی</div>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label><i class="fas fa-calendar-alt"></i> تاریخ شمسی <span class="required">*</span></label>
-                    <div class="date-input-wrapper">
-                        <input type="text" id="shamsiDate" class="form-control" placeholder="مثلاً 1400/01/01">
-                        <button class="calendar-icon" onclick="document.getElementById('hiddenDateInput').showPicker()" type="button">
-                            <i class="fas fa-calendar-alt"></i>
-                        </button>
-                        <input type="date" id="hiddenDateInput" class="hidden-date-input" onchange="app.syncDateFromPicker()">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label><i class="fas fa-clock"></i> ساعت <span class="required">*</span></label>
-                    <input type="time" id="recordTime" class="form-control" step="60">
-                </div>
-                <div class="form-group">
-                    <label><i class="fas fa-clock"></i> شیفت کاری <span class="required">*</span></label>
-                    <select id="shift" class="form-control" required>
-                        <option value="">انتخاب...</option>
-                        <option value="A">شیفت A</option>
-                        <option value="B">شیفت B</option>
-                        <option value="C">شیفت C</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label><i class="fas fa-microchip"></i> ژنراتور <span class="required">*</span></label>
-                    <select id="generator" class="form-control" required>
-                        <option value="">انتخاب...</option>
-                        <option value="G1">G1</option>
-                        <option value="G2">G2</option>
-                        <option value="G3">G3</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label><i class="fas fa-user"></i> اپراتور <span class="required">*</span></label>
-                    <select id="operator" class="form-control" required onchange="app.toggleOtherOperator()">
-                        <option value="">انتخاب...</option>
-                        <option value="سجاد تمیمی">سجاد تمیمی</option>
-                        <option value="رضا مرادی">رضا مرادی</option>
-                        <option value="علی مسحنه">علی مسحنه</option>
-                        <option value="سایر">سایر</option>
-                    </select>
-                </div>
-                <div class="form-group" id="otherOperatorGroup" style="display:none;">
-                    <label><i class="fas fa-user-plus"></i> نام اپراتور (سایر) <span class="required">*</span></label>
-                    <input type="text" id="otherOperator" class="form-control" placeholder="نام را وارد کنید">
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 2: داده‌های فنی -->
-        <div class="form-card">
-            <div class="card-title"><i class="fas fa-chart-bar"></i> داده‌های فنی</div>
-            <div class="form-grid">
-                <div class="form-group"><label><i class="fas fa-hourglass-half"></i> ساعت کارکرد کلی</label><input type="number" id="hours" class="form-control" placeholder="مثلاً 125.5" step="0.01" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-bolt"></i> ولتاژ خروجی (kV)</label><input type="number" id="voltage" class="form-control" placeholder="400" step="0.1" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-wave-square"></i> جریان خروجی (A)</label><input type="number" id="current" class="form-control" placeholder="30" step="0.1" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-plug"></i> توان خروجی (kW)</label><input type="number" id="power" class="form-control" placeholder="7.5" step="0.01" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-car-battery"></i> ولتاژ باتری (V)</label><input type="number" id="battery" class="form-control" placeholder="12.5" step="0.1" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-thermometer-half"></i> دمای آب (°C)</label><input type="number" id="waterTemp" class="form-control" placeholder="75" step="0.1" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-oil-can"></i> فشار روغن (bar)</label><input type="number" id="oilPressure" class="form-control" placeholder="4.5" step="0.1" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-thermometer-full"></i> دمای سیم پیچ (°C)</label><input type="number" id="coilTemp" class="form-control" placeholder="80" step="0.1" min="0"></div>
-                <div class="form-group"><label><i class="fas fa-gas-pump"></i> سطح مخزن روزانه (%)</label><input type="number" id="tankPercent" class="form-control" placeholder="75" min="0" max="100" step="1"></div>
-            </div>
-        </div>
-
-        <!-- Card 3: سیلندرها -->
-        <div class="form-card">
-            <div class="card-title"><i class="fas fa-fire"></i> دمای سیلندرها <span style="font-size:13px;font-weight:normal;color:var(--text-muted);margin-right:auto;">16 سیلندر (8 چپ - 8 راست)</span></div>
-            <div class="cylinder-wrapper">
-                <div class="cylinder-side">
-                    <div class="side-title left"><i class="fas fa-arrow-left"></i> سمت چپ (8 سیلندر)</div>
-                    <div class="cylinder-row">
-                        <div class="cylinder-item"><span class="cyl-label">C1</span><input type="number" id="cL1" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C2</span><input type="number" id="cL2" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C3</span><input type="number" id="cL3" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C4</span><input type="number" id="cL4" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C5</span><input type="number" id="cL5" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C6</span><input type="number" id="cL6" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C7</span><input type="number" id="cL7" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C8</span><input type="number" id="cL8" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🔵</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                    </div>
-                </div>
-                <div class="cylinder-side">
-                    <div class="side-title right"><i class="fas fa-arrow-right"></i> سمت راست (8 سیلندر)</div>
-                    <div class="cylinder-row">
-                        <div class="cylinder-item"><span class="cyl-label">C1</span><input type="number" id="cR1" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C2</span><input type="number" id="cR2" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C3</span><input type="number" id="cR3" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C4</span><input type="number" id="cR4" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C5</span><input type="number" id="cR5" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C6</span><input type="number" id="cR6" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C7</span><input type="number" id="cR7" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                        <div class="cylinder-item"><span class="cyl-label">C8</span><input type="number" id="cR8" class="cyl-temp" step="0.1" placeholder="°C" min="0" max="600"><span class="cyl-icon">🟠</span><span class="cyl-temp-warning"><i class="fas fa-exclamation"></i></span></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 4: وضعیت‌ها -->
-        <div class="form-card">
-            <div class="card-title"><i class="fas fa-cogs"></i> وضعیت‌ها و ثبت اشکال</div>
-            <div class="status-grid">
-                <div class="status-item">
-                    <div class="status-header"><span class="status-label"><i class="fas fa-water" style="color:#0d6efd;"></i> سطح آب رادیاتور</span><div class="status-checkboxes"><label class="custom-radio"><input type="radio" name="radiator" value="normal" checked onchange="app.updateStatusRadio('radiator')"><span class="radio-mark"></span><span class="radio-label">نرمال</span></label><label class="custom-radio danger"><input type="radio" name="radiator" value="abnormal" onchange="app.updateStatusRadio('radiator')"><span class="radio-mark"></span><span class="radio-label">غیر نرمال</span></label></div></div>
-                    <div class="status-detail"><input type="text" id="detailRadiator" placeholder="مشکل..." class="form-control"></div>
-                </div>
-                <div class="status-item">
-                    <div class="status-header"><span class="status-label"><i class="fas fa-tint" style="color:#fd7e14;"></i> نشتی سوخت</span><div class="status-checkboxes"><label class="custom-radio"><input type="radio" name="fuel" value="normal" checked onchange="app.updateStatusRadio('fuel')"><span class="radio-mark"></span><span class="radio-label">نرمال</span></label><label class="custom-radio danger"><input type="radio" name="fuel" value="abnormal" onchange="app.updateStatusRadio('fuel')"><span class="radio-mark"></span><span class="radio-label">غیر نرمال</span></label></div></div>
-                    <div class="status-detail"><input type="text" id="detailFuel" placeholder="مشکل..." class="form-control"></div>
-                </div>
-                <div class="status-item">
-                    <div class="status-header"><span class="status-label"><i class="fas fa-oil-can" style="color:#6f42c1;"></i> نشتی روغن</span><div class="status-checkboxes"><label class="custom-radio"><input type="radio" name="oil" value="normal" checked onchange="app.updateStatusRadio('oil')"><span class="radio-mark"></span><span class="radio-label">نرمال</span></label><label class="custom-radio danger"><input type="radio" name="oil" value="abnormal" onchange="app.updateStatusRadio('oil')"><span class="radio-mark"></span><span class="radio-label">غیر نرمال</span></label></div></div>
-                    <div class="status-detail"><input type="text" id="detailOil" placeholder="مشکل..." class="form-control"></div>
-                </div>
-                <div class="status-item">
-                    <div class="status-header"><span class="status-label"><i class="fas fa-volume-up" style="color:#dc3545;"></i> صدای غیر عادی</span><div class="status-checkboxes"><label class="custom-radio"><input type="radio" name="noise" value="normal" checked onchange="app.updateStatusRadio('noise')"><span class="radio-mark"></span><span class="radio-label">نرمال</span></label><label class="custom-radio danger"><input type="radio" name="noise" value="abnormal" onchange="app.updateStatusRadio('noise')"><span class="radio-mark"></span><span class="radio-label">غیر نرمال</span></label></div></div>
-                    <div class="status-detail"><textarea id="detailNoise" placeholder="توضیح صدا..." class="form-control" style="min-height:40px;"></textarea></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Card 5: آخرین رقم کنتور سوخت (جدید) -->
-        <div class="form-card">
-            <div class="card-title"><i class="fas fa-gas-pump" style="color:var(--secondary);"></i> آخرین رقم کنتور سوخت</div>
-            <div class="fuel-meter-section">
-                <span style="font-weight:600;font-size:15px;color:var(--text-dark);">مقدار فعلی:</span>
-                <span class="meter-value" id="fuelMeterDisplay">---</span>
-                <input type="number" id="fuelMeterInput" class="meter-input" placeholder="رقم" step="1" min="0" disabled>
-                <button class="btn btn-sm btn-success" id="fuelMeterSaveBtn" onclick="app.saveFuelMeter()" style="display:none;">
-                    <i class="fas fa-save"></i> ذخیره
-                </button>
-                <button class="btn-edit" id="fuelMeterEditBtn" onclick="app.enableFuelMeterEdit()">
-                    <i class="fas fa-pen"></i> ویرایش
-                </button>
-                <button class="btn btn-sm btn-danger" id="fuelMeterCancelBtn" onclick="app.cancelFuelMeterEdit()" style="display:none;">
-                    <i class="fas fa-times"></i> انصراف
-                </button>
-            </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">
-                <i class="fas fa-info-circle"></i> این مقدار پس از ثبت، در تمام گزارش‌ها ثابت نمایش داده می‌شود تا زمانی که آن را ویرایش کنید.
-            </div>
-        </div>
-
-        <!-- Card 6: اخطار -->
-        <div class="form-card">
-            <div class="card-title"><i class="fas fa-exclamation-triangle" style="color:var(--warning);"></i> اخطار و توضیحات</div>
-            <div class="form-grid"><div class="form-group full-width"><label><i class="fas fa-pen"></i> اخطار و توضیحات</label><textarea id="warningText" placeholder="هر گونه اخطار، هشدار یا توضیح اضافی..." class="form-control" style="min-height:70px;"></textarea></div></div>
-        </div>
-
-        <!-- Buttons -->
-        <div class="btn-group">
-            <button type="button" class="btn btn-success" id="btnSave"><i class="fas fa-save"></i> ثبت اطلاعات</button>
-            <button type="button" class="btn btn-warning" onclick="app.exportData()"><i class="fas fa-file-export"></i> خروجی JSON</button>
-            <button type="button" class="btn btn-primary" onclick="app.exportExcelWithSave()"><i class="fas fa-file-excel"></i> خروجی Excel</button>
-        </div>
-    </form>
-
-    <!-- ===== STATS ===== -->
-    <div class="stats-section">
-        <div class="stat-card gold"><span class="stat-icon"><i class="fas fa-bolt"></i></span><span class="stat-number" id="statPower">0</span><span class="stat-label">میانگین توان (kW)</span></div>
-        <div class="stat-card pink"><span class="stat-icon"><i class="fas fa-exclamation-triangle"></i></span><span class="stat-number" id="statAlerts">0</span><span class="stat-label">تعداد هشدارها</span></div>
-        <div class="stat-card green"><span class="stat-icon"><i class="fas fa-clipboard-check"></i></span><span class="stat-number" id="statTotal">0</span><span class="stat-label">کل ثبت‌ها</span></div>
-        <div class="stat-card purple"><span class="stat-icon"><i class="fas fa-thermometer-half"></i></span><span class="stat-number" id="statTemp">0</span><span class="stat-label">میانگین دمای سیلندر</span></div>
-    </div>
-
-    <!-- ===== REPORTS ===== -->
-    <div class="reports-section">
-        <div class="reports-header">
-            <h2><i class="fas fa-list-alt"></i> گزارشات ثبت شده <span class="count-badge" id="countBadge">0</span></h2>
-            <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="جستجو..." oninput="app.filterReports()"></div>
-            <div class="reports-actions">
-                <button class="btn btn-warning" onclick="app.exportExcelWithSave()"><i class="fas fa-file-excel"></i> Excel</button>
-                <button class="btn btn-purple" onclick="app.showImageDialog()"><i class="fas fa-image"></i> خروجی تصویر (ستونی)</button>
-                <button class="btn btn-primary" onclick="app.printReport()"><i class="fas fa-print"></i> چاپ</button>
-            </div>
-        </div>
-        <div class="table-container">
-            <table>
-                <thead><tr>
-                    <th><i class="fas fa-hashtag"></i> #</th>
-                    <th><i class="fas fa-calendar-alt"></i> تاریخ</th>
-                    <th><i class="fas fa-clock"></i> ساعت</th>
-                    <th><i class="fas fa-microchip"></i> ژنراتور</th>
-                    <th><i class="fas fa-clock"></i> شیفت</th>
-                    <th><i class="fas fa-user"></i> اپراتور</th>
-                    <th><i class="fas fa-bolt"></i> توان (kW)</th>
-                    <th><i class="fas fa-thermometer-half"></i> دما</th>
-                    <th><i class="fas fa-gas-pump"></i> کنتور سوخت</th>
-                    <th><i class="fas fa-info-circle"></i> وضعیت</th>
-                    <th><i class="fas fa-tools"></i> عملیات</th>
-                </tr></thead>
-                <tbody id="tableBody"><tr><td colspan="11"><div class="empty-message"><i class="fas fa-inbox"></i>هیچ داده‌ای ثبت نشده است</div></td></tr></tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- ===== FOOTER ===== -->
-    <div class="footer">
-        <i class="fas fa-bolt"></i> <span class="company">نیروگاه برق شرکت کاغذ پارس</span>
-        <br>
-        <div class="developer">
-            <i class="fas fa-code"></i>
-            طراحی و توسعه توسط <strong>Ali Mosahaneh</strong>
-            <span class="heart"><i class="fas fa-heart"></i></span>
-            <i class="fas fa-crown"></i>
-        </div>
-        <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">
-            <i class="fas fa-copyright"></i> 2025 تمامی حقوق محفوظ است
-        </div>
-    </div>
-</div>
-
-<!-- ===== IMAGE MODAL ===== -->
-<div class="modal-overlay" id="imageModal">
-    <div class="modal" style="max-width:600px;">
-        <div class="modal-title"><i class="fas fa-image"></i> خروجی تصویر ستونی</div>
-        <div class="modal-body image-modal-content">
-            <div class="form-group"><label><i class="fas fa-calendar-alt"></i> تاریخ شروع <span class="required">*</span></label><input type="text" id="imgDateFrom" class="form-control" placeholder="مثلاً 1400/01/01"></div>
-            <div class="form-group"><label><i class="fas fa-clock"></i> ساعت شروع</label><input type="time" id="imgTimeFrom" class="form-control" value="00:00"></div>
-            <div class="form-group" style="border-top:1px solid #dee2e6;padding-top:15px;margin-top:5px;"><label><i class="fas fa-calendar-alt"></i> تاریخ پایان <span class="required">*</span></label><input type="text" id="imgDateTo" class="form-control" placeholder="مثلاً 1400/01/01"></div>
-            <div class="form-group"><label><i class="fas fa-clock"></i> ساعت پایان</label><input type="time" id="imgTimeTo" class="form-control" value="23:59"></div>
-            <div class="info-box"><i class="fas fa-info-circle"></i> اطلاعات هر رکورد در یک ستون مجزا نمایش داده می‌شود.</div>
-            <div class="form-group" style="margin-top:10px;"><label><i class="fas fa-expand"></i> کیفیت تصویر</label><select id="imgQuality" class="form-control"><option value="1">معمولی (1x)</option><option value="2" selected>کیفیت بالا (2x)</option><option value="3">کیفیت بسیار بالا (3x)</option><option value="4">کیفیت فوق‌العاده (4x)</option></select></div>
-        </div>
-        <div class="modal-actions">
-            <button class="btn btn-purple" onclick="app.generateImage()" id="imgGenerateBtn"><i class="fas fa-image"></i> تولید تصویر</button>
-            <button class="btn btn-info" onclick="app.closeImageModal()"><i class="fas fa-times"></i> بستن</button>
-        </div>
-    </div>
-</div>
-
-<!-- ===== IMAGE PREVIEW ===== -->
-<div id="image-preview-container">
-    <div class="preview-box">
-        <div style="text-align:center;margin-bottom:10px;"><h3 style="color:#0f3460;"><i class="fas fa-check-circle" style="color:#28a745;"></i> پیش‌نمایش تصویر (ستونی)</h3></div>
-        <img id="previewImage" src="" alt="گزارش تصویری">
-        <div class="preview-actions">
-            <button class="btn btn-success" onclick="app.downloadImage('png')"><i class="fas fa-download"></i> دانلود PNG</button>
-            <button class="btn btn-primary" onclick="app.downloadImage('jpeg')"><i class="fas fa-download"></i> دانلود JPEG</button>
-            <button class="btn btn-danger" onclick="app.closeImagePreview()"><i class="fas fa-times"></i> بستن</button>
-        </div>
-    </div>
-</div>
-
-<!-- ===== REPORT CONTENT ===== -->
-<div id="report-content"></div>
-
-<!-- ===== DETAIL MODAL ===== -->
-<div class="modal-overlay" id="detailModal">
-    <div class="modal">
-        <div class="modal-title"><i class="fas fa-file-alt"></i> جزئیات گزارش</div>
-        <div class="modal-body" id="modalBody"></div>
-        <div class="modal-actions">
-            <button class="btn btn-danger" id="modalDeleteBtn" onclick=""><i class="fas fa-trash-alt"></i> حذف</button>
-            <button class="btn btn-info" onclick="app.closeModal()"><i class="fas fa-times"></i> بستن</button>
+    
+    <div class="table-box">
+        <h3 style="color:#0f3460;">📊 گزارشات ثبت شده</h3>
+        <div id="recordsTable">
+            <p style="color:#6c757d;text-align:center;padding:30px;">📭 در حال بارگذاری...</p>
         </div>
     </div>
 </div>
 
 <script>
-    // ============================================================
-    // توابع تاریخ شمسی
-    // ============================================================
-    function toPersianDate(date) {
-        if (!date || isNaN(date.getTime())) date = new Date();
-        let gY = date.getFullYear(), gM = date.getMonth(), gD = date.getDate();
-        let jY = gY - 621;
-        let jM = 0, jD = 0;
-        const gDaysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-        const jDaysInMonth = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
-        let gDayOfYear = 0;
-        for (let i = 0; i < gM; i++) {
-            gDayOfYear += gDaysInMonth[i];
-            if (i === 1 && (gY % 4 === 0 && (gY % 100 !== 0 || gY % 400 === 0))) {
-                gDayOfYear += 1;
-            }
-        }
-        gDayOfYear += gD;
-        let jDayOfYear = gDayOfYear - 79;
-        if (jDayOfYear < 1) {
-            jY -= 1;
-            jDayOfYear += 365;
-            if (jY % 4 === 0 && (jY % 100 !== 0 || jY % 400 === 0)) {
-                jDayOfYear += 1;
-            }
-        }
-        for (let i = 0; i < 12; i++) {
-            if (jDayOfYear <= jDaysInMonth[i]) {
-                jM = i + 1;
-                jD = jDayOfYear;
-                break;
-            }
-            jDayOfYear -= jDaysInMonth[i];
-        }
-        return jY + '/' + String(jM).padStart(2, '0') + '/' + String(jD).padStart(2, '0');
-    }
+// ============================================================
+// تنظیمات Supabase - تنظیم شده برای شما
+// ============================================================
+const SUPABASE_URL = 'https://ahvgmctrklgilpgpkzbo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_TyPtZcbSrn3xyScFfMcB4g_m-FLaSHr';
 
-    function fromPersianToGregorian(persianDate) {
-        const parts = persianDate.split('/');
-        if (parts.length !== 3) return null;
-        const year = parseInt(parts[0]);
-        const month = parseInt(parts[1]);
-        const day = parseInt(parts[2]);
-        if (isNaN(year) || isNaN(month) || isNaN(day)) return null;
-        const gYear = year + 621;
-        return new Date(gYear, month - 1, day);
+// ============================================================
+// کلاس دیتابیس Supabase
+// ============================================================
+class CloudDatabase {
+    constructor() {
+        this.supabaseUrl = SUPABASE_URL;
+        this.supabaseKey = SUPABASE_KEY;
+        this.localKey = 'pars_paper_local';
     }
-
-    function isValidPersianDate(str) {
-        if (!/^\d{4}\/\d{2}\/\d{2}$/.test(str)) return false;
-        let [y,m,d] = str.split('/').map(Number);
-        if (y < 1300 || y > 1450 || m < 1 || m > 12) return false;
-        const dim = [31,31,31,31,31,31,30,30,30,30,30,29];
-        return d >= 1 && d <= dim[m-1];
+    
+    async getAll() {
+        try {
+            const response = await fetch(`${this.supabaseUrl}/rest/v1/logs?select=*`, {
+                headers: {
+                    'apikey': this.supabaseKey,
+                    'Authorization': `Bearer ${this.supabaseKey}`
+                }
+            });
+            const data = await response.json();
+            return data.map(row => ({
+                id: row.id,
+                shamsiDate: row.shamsi_date || '',
+                time: row.time || '',
+                shift: row.shift || '',
+                generator: row.generator || '',
+                operator: row.operator || '',
+                power: row.power || '0',
+                status: row.status || 'normal',
+                description: row.description || '',
+                date: new Date().toLocaleDateString('en-US')
+            }));
+        } catch (error) {
+            console.log('خطا در دریافت از Supabase');
+            return JSON.parse(localStorage.getItem(this.localKey) || '[]');
+        }
     }
-
-    // ============================================================
-    // کلاس دیتابیس
-    // ============================================================
-    class Database {
-        constructor() { this.key = 'pars_paper_v15'; this.init(); }
-        init() { if (!localStorage.getItem(this.key)) localStorage.setItem(this.key, JSON.stringify([])); }
-        getAll() { return JSON.parse(localStorage.getItem(this.key) || '[]'); }
-        get(id) { return this.getAll().find(item => item.id === id); }
-        insert(data) {
-            const logs = this.getAll();
-            const id = logs.length ? Math.max(...logs.map(l=>l.id)) + 1 : 1;
+    
+    async insert(data) {
+        try {
+            await fetch(`${this.supabaseUrl}/rest/v1/logs`, {
+                method: 'POST',
+                headers: {
+                    'apikey': this.supabaseKey,
+                    'Authorization': `Bearer ${this.supabaseKey}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=representation'
+                },
+                body: JSON.stringify({
+                    shamsi_date: data.shamsiDate,
+                    time: data.time,
+                    shift: data.shift,
+                    generator: data.generator,
+                    operator: data.operator,
+                    power: data.power,
+                    status: data.status || 'normal',
+                    description: data.description || ''
+                })
+            });
+            console.log('✅ اطلاعات در Supabase ذخیره شد');
+            return data;
+        } catch (error) {
+            console.log('❌ خطا در ذخیره در Supabase');
+            const logs = JSON.parse(localStorage.getItem(this.localKey) || '[]');
+            const id = logs.length ? Math.max(...logs.map(l => l.id)) + 1 : 1;
             const newLog = { ...data, id, createdAt: new Date().toISOString() };
             logs.push(newLog);
-            localStorage.setItem(this.key, JSON.stringify(logs));
+            localStorage.setItem(this.localKey, JSON.stringify(logs));
             return newLog;
         }
-        update(id, data) {
-            const logs = this.getAll();
-            const idx = logs.findIndex(l => l.id === id);
-            if (idx !== -1) { logs[idx] = { ...logs[idx], ...data }; localStorage.setItem(this.key, JSON.stringify(logs)); return logs[idx]; }
-            return null;
-        }
-        delete(id) {
-            let logs = this.getAll();
-            logs = logs.filter(l => l.id !== id);
-            localStorage.setItem(this.key, JSON.stringify(logs));
-        }
-        deleteAll() { localStorage.setItem(this.key, JSON.stringify([])); }
     }
-
-    // ============================================================
-    // کلاس اصلی
-    // ============================================================
-    class PowerPlantApp {
-        constructor() {
-            this.db = new Database();
-            this.editingId = null;
-            this.currentTheme = 'light';
-            this.statusValues = { radiator: 'normal', fuel: 'normal', oil: 'normal', noise: 'normal' };
-            this.searchQuery = '';
-            this.capturedImageData = null;
-            this.fuelMeterKey = 'pars_fuel_meter';
-            this.fuelMeterValue = null;
-            this.init();
-        }
-
-        init() {
-            const today = toPersianDate(new Date());
-            const now = new Date();
-            const hours24 = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const currentTime = hours24 + ':' + minutes;
-
-            document.getElementById('shamsiDate').value = today;
-            document.getElementById('recordTime').value = currentTime;
-            document.getElementById('imgDateFrom').value = today;
-            document.getElementById('imgDateTo').value = today;
-
-            // بارگذاری مقدار کنتور از localStorage
-            this.loadFuelMeter();
-            this.updateFuelMeterDisplay();
-
-            this.loadReports();
-            this.setupEvents();
-            this.updateStats();
-            this.updateStatusRadios();
-            if (localStorage.getItem('theme') === 'dark') this.toggleTheme();
-        }
-
-        // ===== مدیریت کنتور سوخت =====
-        loadFuelMeter() {
-            const stored = localStorage.getItem(this.fuelMeterKey);
-            if (stored !== null) {
-                this.fuelMeterValue = stored;
-            } else {
-                this.fuelMeterValue = null;
-            }
-        }
-
-        saveFuelMeter() {
-            const input = document.getElementById('fuelMeterInput');
-            const val = input.value.trim();
-            if (val === '') {
-                this.showAlert('لطفاً مقدار کنتور سوخت را وارد کنید', 'warning');
-                return;
-            }
-            const num = parseInt(val);
-            if (isNaN(num) || num < 0) {
-                this.showAlert('مقدار باید یک عدد مثبت باشد', 'danger');
-                return;
-            }
-            this.fuelMeterValue = String(num);
-            localStorage.setItem(this.fuelMeterKey, this.fuelMeterValue);
-            this.updateFuelMeterDisplay();
-            this.disableFuelMeterEdit();
-            this.showAlert('✅ آخرین رقم کنتور سوخت با موفقیت ثبت شد', 'success');
-            // به‌روزرسانی جدول و گزارش‌ها
-            this.loadReports();
-        }
-
-        updateFuelMeterDisplay() {
-            const display = document.getElementById('fuelMeterDisplay');
-            const input = document.getElementById('fuelMeterInput');
-            if (this.fuelMeterValue !== null) {
-                display.textContent = this.fuelMeterValue;
-                input.value = this.fuelMeterValue;
-            } else {
-                display.textContent = '---';
-                input.value = '';
-            }
-            // غیرفعال کردن ورودی
-            input.disabled = true;
-            document.getElementById('fuelMeterSaveBtn').style.display = 'none';
-            document.getElementById('fuelMeterEditBtn').style.display = 'inline-flex';
-            document.getElementById('fuelMeterCancelBtn').style.display = 'none';
-        }
-
-        enableFuelMeterEdit() {
-            const input = document.getElementById('fuelMeterInput');
-            input.disabled = false;
-            input.focus();
-            document.getElementById('fuelMeterSaveBtn').style.display = 'inline-flex';
-            document.getElementById('fuelMeterEditBtn').style.display = 'none';
-            document.getElementById('fuelMeterCancelBtn').style.display = 'inline-flex';
-        }
-
-        disableFuelMeterEdit() {
-            const input = document.getElementById('fuelMeterInput');
-            input.disabled = true;
-            document.getElementById('fuelMeterSaveBtn').style.display = 'none';
-            document.getElementById('fuelMeterEditBtn').style.display = 'inline-flex';
-            document.getElementById('fuelMeterCancelBtn').style.display = 'none';
-            // بازگرداندن مقدار از حافظه
-            if (this.fuelMeterValue !== null) {
-                input.value = this.fuelMeterValue;
-            }
-        }
-
-        cancelFuelMeterEdit() {
-            this.disableFuelMeterEdit();
-            this.updateFuelMeterDisplay();
-        }
-
-        getFuelMeterValue() {
-            return this.fuelMeterValue !== null ? this.fuelMeterValue : 'ثبت نشده';
-        }
-
-        // ===== بقیه متدها =====
-        setupEvents() {
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); this.saveData(); }
-                if (e.key === 'Escape') { this.closeModal(); this.closeImageModal(); this.closeImagePreview(); }
-            });
-            document.getElementById('detailModal').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) this.closeModal();
-            });
-            document.getElementById('imageModal').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) this.closeImageModal();
-            });
-            document.getElementById('image-preview-container').addEventListener('click', (e) => {
-                if (e.target === e.currentTarget) this.closeImagePreview();
-            });
-            document.getElementById('btnSave').addEventListener('click', () => this.saveData());
-
-            document.getElementById('shamsiDate').addEventListener('blur', (e) => {
-                const val = e.target.value;
-                if (val && !isValidPersianDate(val)) {
-                    this.showAlert('تاریخ نامعتبر! فرمت: 1400/01/01', 'danger');
-                    e.target.classList.add('error');
-                } else e.target.classList.remove('error');
-            });
-
-            document.querySelectorAll('.cyl-temp').forEach(inp => {
-                inp.addEventListener('input', function() {
-                    const val = parseFloat(this.value);
-                    const warn = this.parentElement.querySelector('.cyl-temp-warning');
-                    if (val > 550) { warn.classList.add('show'); this.style.borderColor='#dc3545'; }
-                    else { warn.classList.remove('show'); this.style.borderColor=''; }
-                });
-            });
-
-            document.getElementById('otherOperator').addEventListener('blur', function() {
-                if (document.getElementById('operator').value === 'سایر' && !this.value.trim()) {
-                    this.classList.add('error');
-                } else this.classList.remove('error');
-            });
-        }
-
-        syncDateFromPicker() {
-            const datePicker = document.getElementById('hiddenDateInput');
-            const selectedDate = datePicker.value;
-            if (selectedDate) {
-                const parts = selectedDate.split('-');
-                const gYear = parseInt(parts[0]);
-                const gMonth = parseInt(parts[1]) - 1;
-                const gDay = parseInt(parts[2]);
-                const gregorianDate = new Date(gYear, gMonth, gDay);
-                const persianDate = toPersianDate(gregorianDate);
-                document.getElementById('shamsiDate').value = persianDate;
-            }
-        }
-
-        toggleTheme() {
-            const html = document.documentElement;
-            if (html.getAttribute('data-theme') === 'dark') {
-                html.removeAttribute('data-theme');
-                this.currentTheme = 'light';
-                document.getElementById('themeIcon').className = 'fas fa-moon';
-                document.getElementById('themeText').textContent = 'تم تاریک';
-                localStorage.setItem('theme', 'light');
-            } else {
-                html.setAttribute('data-theme', 'dark');
-                this.currentTheme = 'dark';
-                document.getElementById('themeIcon').className = 'fas fa-sun';
-                document.getElementById('themeText').textContent = 'تم روشن';
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-
-        toggleOtherOperator() {
-            const val = document.getElementById('operator').value;
-            const group = document.getElementById('otherOperatorGroup');
-            const inp = document.getElementById('otherOperator');
-            if (val === 'سایر') { group.style.display = 'block'; inp.required = true; inp.focus(); }
-            else { group.style.display = 'none'; inp.required = false; inp.value = ''; inp.classList.remove('error'); }
-        }
-
-        getOperatorName() {
-            const op = document.getElementById('operator').value;
-            if (op === 'سایر') {
-                const other = document.getElementById('otherOperator').value.trim();
-                if (!other) { this.showAlert('لطفاً نام اپراتور را وارد کنید', 'danger'); document.getElementById('otherOperator').classList.add('error'); return null; }
-                return other;
-            }
-            return op;
-        }
-
-        updateStatusRadio(type) {
-            const radios = document.querySelectorAll(`input[name="${type}"]`);
-            let selectedValue = null;
-            radios.forEach(radio => {
-                if (radio.checked) selectedValue = radio.value;
-            });
-            if (selectedValue !== null) {
-                this.statusValues[type] = selectedValue;
-            }
-        }
-
-        updateStatusRadios() {
-            ['radiator', 'fuel', 'oil', 'noise'].forEach(type => {
-                const radios = document.querySelectorAll(`input[name="${type}"]`);
-                radios.forEach(radio => {
-                    radio.checked = (radio.value === this.statusValues[type]);
-                });
-            });
-        }
-
-        getStatusData() {
-            return {
-                radiator: { value: this.statusValues.radiator === 'normal' ? 'ok' : 'notok', detail: document.getElementById('detailRadiator').value },
-                fuel: { value: this.statusValues.fuel === 'normal' ? 'ok' : 'notok', detail: document.getElementById('detailFuel').value },
-                oil: { value: this.statusValues.oil === 'normal' ? 'ok' : 'notok', detail: document.getElementById('detailOil').value },
-                noise: { value: this.statusValues.noise === 'normal' ? 'ok' : 'notok', detail: document.getElementById('detailNoise').value }
-            };
-        }
-
-        setStatusData(data) {
-            const map = { radiator:'detailRadiator', fuel:'detailFuel', oil:'detailOil', noise:'detailNoise' };
-            Object.keys(map).forEach(key => {
-                if (data[key]) {
-                    document.getElementById(map[key]).value = data[key].detail || '';
-                    this.statusValues[key] = data[key].value === 'ok' ? 'normal' : 'abnormal';
-                }
-            });
-            this.updateStatusRadios();
-        }
-
-        getCylinderData() {
-            const d = {};
-            for (let i=1; i<=8; i++) { d['L'+i] = document.getElementById('cL'+i).value || ''; d['R'+i] = document.getElementById('cR'+i).value || ''; }
-            return d;
-        }
-        setCylinderData(d) {
-            for (let i=1; i<=8; i++) {
-                if (d['L'+i] !== undefined) document.getElementById('cL'+i).value = d['L'+i];
-                if (d['R'+i] !== undefined) document.getElementById('cR'+i).value = d['R'+i];
-            }
-        }
-
-        saveData() {
-            const shamsiDate = document.getElementById('shamsiDate').value.trim();
-            const recordTime = document.getElementById('recordTime').value;
-            const shift = document.getElementById('shift').value;
-            const generator = document.getElementById('generator').value;
-            const operator = this.getOperatorName();
-
-            if (!shamsiDate || !isValidPersianDate(shamsiDate)) {
-                this.showAlert('تاریخ معتبر وارد کنید (1400/01/01)', 'danger');
-                document.getElementById('shamsiDate').classList.add('error');
-                return;
-            }
-            if (!recordTime) {
-                this.showAlert('لطفاً ساعت را وارد کنید', 'danger');
-                document.getElementById('recordTime').classList.add('error');
-                return;
-            }
-            if (!shift) { this.showAlert('لطفاً شیفت کاری را انتخاب کنید', 'danger'); return; }
-            if (!generator) { this.showAlert('لطفاً ژنراتور را انتخاب کنید', 'danger'); return; }
-            if (!operator) { return; }
-
-            const data = {
-                shamsiDate,
-                time: recordTime,
-                shift,
-                generator,
-                operator,
-                hours: document.getElementById('hours').value || '0',
-                voltage: document.getElementById('voltage').value || '0',
-                current: document.getElementById('current').value || '0',
-                power: document.getElementById('power').value || '0',
-                battery: document.getElementById('battery').value || '0',
-                waterTemp: document.getElementById('waterTemp').value || '0',
-                oilPressure: document.getElementById('oilPressure').value || '0',
-                coilTemp: document.getElementById('coilTemp').value || '0',
-                tankPercent: document.getElementById('tankPercent').value || '0',
-                cylinders: this.getCylinderData(),
-                status: this.getStatusData(),
-                warning: document.getElementById('warningText').value || '',
-                date: new Date().toLocaleDateString('en-US')
-            };
-
-            if (this.editingId) {
-                this.db.update(this.editingId, data);
-                this.showAlert('✅ اطلاعات با موفقیت ویرایش شد', 'success');
-                this.editingId = null;
-                document.getElementById('btnSave').innerHTML = '<i class="fas fa-save"></i> ثبت اطلاعات';
-            } else {
-                this.db.insert(data);
-                this.showAlert('✅ اطلاعات با موفقیت ثبت شد', 'success');
-            }
-            this.clearForm();
-            this.loadReports();
-            this.updateStats();
-        }
-
-        loadReports() {
-            let logs = this.db.getAll();
-            const tbody = document.getElementById('tableBody');
-            document.getElementById('countBadge').textContent = logs.length;
-            if (this.searchQuery) {
-                const q = this.searchQuery.toLowerCase();
-                logs = logs.filter(l => l.shamsiDate?.includes(q) || l.generator?.toLowerCase().includes(q) || l.operator?.toLowerCase().includes(q) || l.shift?.toLowerCase().includes(q) || l.power?.toString().includes(q) || l.time?.includes(q));
-            }
-            if (logs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11"><div class="empty-message"><i class="fas fa-inbox"></i>${this.searchQuery ? 'نتیجه‌ای یافت نشد' : 'هیچ داده‌ای ثبت نشده است'}</div></td></tr>`;
-                return;
-            }
-            const fuelValue = this.getFuelMeterValue();
-            tbody.innerHTML = logs.map((log, idx) => {
-                let avgTemp = '-';
-                if (log.cylinders) {
-                    const temps = [];
-                    for (let i=1; i<=8; i++) {
-                        if (log.cylinders['L'+i]) temps.push(parseFloat(log.cylinders['L'+i]));
-                        if (log.cylinders['R'+i]) temps.push(parseFloat(log.cylinders['R'+i]));
-                    }
-                    if (temps.length) avgTemp = (temps.reduce((a,b)=>a+b,0)/temps.length).toFixed(1) + '°C';
-                }
-                let hasAlert = false;
-                if (log.status && (log.status.fuel?.value==='notok' || log.status.oil?.value==='notok' || log.status.noise?.value==='notok' || log.status.radiator?.value==='notok')) hasAlert = true;
-                return `<tr>
-                    <td>${idx+1}</td>
-                    <td>${log.shamsiDate || log.date || '-'}</td>
-                    <td>${log.time || '-'}</td>
-                    <td><strong>${log.generator}</strong></td>
-                    <td><span class="badge badge-shift">${log.shift}</span></td>
-                    <td>${log.operator}</td>
-                    <td><strong>${log.power}</strong> kW</td>
-                    <td>${avgTemp}</td>
-                    <td><span class="fuel-meter-badge">${fuelValue}</span></td>
-                    <td><span class="status-badge ${hasAlert?'status-alert':'status-normal'}">${hasAlert ? '<i class="fas fa-exclamation-triangle"></i> غیر نرمال' : '<i class="fas fa-check-circle"></i> نرمال'}</span></td>
-                    <td><div class="action-btns">
-                        <button class="btn btn-sm btn-primary" onclick="app.viewDetails(${log.id})"><i class="fas fa-eye"></i></button>
-                        <button class="btn btn-sm btn-warning" onclick="app.editData(${log.id})"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-sm btn-danger" onclick="app.deleteData(${log.id})"><i class="fas fa-trash-alt"></i></button>
-                    </div></td>
-                </tr>`;
-            }).join('');
-        }
-
-        filterReports() {
-            this.searchQuery = document.getElementById('searchInput').value;
-            this.loadReports();
-        }
-
-        updateStats() {
-            const logs = this.db.getAll();
-            document.getElementById('statTotal').textContent = logs.length;
-            if (!logs.length) {
-                document.getElementById('statPower').textContent = '0';
-                document.getElementById('statAlerts').textContent = '0';
-                document.getElementById('statTemp').textContent = '0';
-                return;
-            }
-            let totalPower = 0, pCnt = 0, alertCnt = 0;
-            let totalTemp = 0, tCnt = 0;
-            logs.forEach(log => {
-                if (log.power && parseFloat(log.power) > 0) {
-                    totalPower += parseFloat(log.power);
-                    pCnt++;
-                }
-                if (log.status && (log.status.fuel?.value==='notok' || log.status.oil?.value==='notok' || log.status.noise?.value==='notok' || log.status.radiator?.value==='notok')) {
-                    alertCnt++;
-                }
-                if (log.cylinders) {
-                    for (let i=1; i<=8; i++) {
-                        if (log.cylinders['L'+i] && parseFloat(log.cylinders['L'+i]) > 0) {
-                            totalTemp += parseFloat(log.cylinders['L'+i]);
-                            tCnt++;
-                        }
-                        if (log.cylinders['R'+i] && parseFloat(log.cylinders['R'+i]) > 0) {
-                            totalTemp += parseFloat(log.cylinders['R'+i]);
-                            tCnt++;
-                        }
-                    }
-                }
-            });
-            document.getElementById('statPower').textContent = pCnt ? (totalPower / pCnt).toFixed(1) : '0';
-            document.getElementById('statAlerts').textContent = alertCnt;
-            document.getElementById('statTemp').textContent = tCnt ? (totalTemp / tCnt).toFixed(1) : '0';
-        }
-
-        viewDetails(id) {
-            const log = this.db.get(id);
-            if (!log) return;
-            const modal = document.getElementById('detailModal');
-            const body = document.getElementById('modalBody');
-            const delBtn = document.getElementById('modalDeleteBtn');
-
-            let left=[], right=[];
-            if (log.cylinders) {
-                for (let i=1; i<=8; i++) {
-                    if (log.cylinders['L'+i]) left.push('C'+i+': '+log.cylinders['L'+i]+'°C');
-                    if (log.cylinders['R'+i]) right.push('C'+i+': '+log.cylinders['R'+i]+'°C');
-                }
-            }
-            let statusHtml = '';
-            if (log.status) {
-                const items = [
-                    { key:'radiator', label:'رادیاتور', data:log.status.radiator, icon:'fa-water' },
-                    { key:'fuel', label:'نشتی سوخت', data:log.status.fuel, icon:'fa-tint' },
-                    { key:'oil', label:'نشتی روغن', data:log.status.oil, icon:'fa-oil-can' },
-                    { key:'noise', label:'صدای غیر عادی', data:log.status.noise, icon:'fa-volume-up' }
-                ];
-                items.forEach(item => {
-                    const ok = item.data?.value === 'ok';
-                    const statusText = ok ? 'نرمال' : 'غیر نرمال';
-                    const detail = item.data?.detail || 'بدون توضیح';
-                    statusHtml += `<tr><td class="label-cell"><i class="fas ${item.icon}"></i> ${item.label}</td>
-                        <td class="value-cell"><span class="${ok?'status-ok':'status-notok'}">${ok?'✅':'❌'} ${statusText}</span> - ${detail}</td></tr>`;
-                });
-            }
-
-            const fuelValue = this.getFuelMeterValue();
-
-            body.innerHTML = `
-                <table class="detail-table">
-                    <tr><td colspan="2" class="section-row"><i class="fas fa-info-circle"></i> اطلاعات اصلی</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-calendar-alt"></i> تاریخ</td><td class="value-cell"><strong>${log.shamsiDate || log.date || '-'}</strong></td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-clock"></i> ساعت</td><td class="value-cell">${log.time || '-'}</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-microchip"></i> ژنراتور</td><td class="value-cell"><strong>${log.generator}</strong></td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-clock"></i> شیفت</td><td class="value-cell"><span class="badge badge-shift">${log.shift}</span></td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-user"></i> اپراتور</td><td class="value-cell"><strong>${log.operator}</strong></td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-gas-pump"></i> آخرین رقم کنتور سوخت</td><td class="value-cell"><span class="fuel-meter-badge">${fuelValue}</span></td></tr>
-                    <tr><td colspan="2" class="section-row"><i class="fas fa-chart-bar"></i> داده‌های فنی</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-hourglass-half"></i> ساعت کارکرد</td><td class="value-cell">${log.hours} ساعت</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-bolt"></i> ولتاژ</td><td class="value-cell">${log.voltage} kV</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-wave-square"></i> جریان</td><td class="value-cell">${log.current} A</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-plug"></i> توان</td><td class="value-cell"><strong>${log.power} kW</strong></td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-car-battery"></i> باتری</td><td class="value-cell">${log.battery} V</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-thermometer-half"></i> دمای آب</td><td class="value-cell">${log.waterTemp} °C</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-oil-can"></i> فشار روغن</td><td class="value-cell">${log.oilPressure} bar</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-thermometer-full"></i> دمای سیم پیچ</td><td class="value-cell">${log.coilTemp} °C</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-gas-pump"></i> سطح مخزن</td><td class="value-cell"><strong>${log.tankPercent}%</strong></td></tr>
-                    <tr><td colspan="2" class="section-row"><i class="fas fa-fire"></i> دمای سیلندرها</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-arrow-left"></i> چپ</td><td class="value-cell">${left.length ? left.join(' | ') : '-'}</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-arrow-right"></i> راست</td><td class="value-cell">${right.length ? right.join(' | ') : '-'}</td></tr>
-                    <tr><td colspan="2" class="section-row"><i class="fas fa-cogs"></i> وضعیت‌ها</td></tr>
-                    ${statusHtml}
-                    <tr><td colspan="2" class="section-row"><i class="fas fa-exclamation-triangle"></i> اخطار</td></tr>
-                    <tr><td class="label-cell"><i class="fas fa-pen"></i> توضیحات</td><td class="value-cell"><div class="warning-text">${log.warning || 'بدون اخطار'}</div></td></tr>
-                </table>
-            `;
-            delBtn.onclick = () => { if (confirm('حذف شود؟')) { this.deleteData(id); this.closeModal(); } };
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        editData(id) {
-            const log = this.db.get(id);
-            if (!log) return;
-            this.editingId = id;
-            document.getElementById('shamsiDate').value = log.shamsiDate || log.date || '';
-            document.getElementById('recordTime').value = log.time || '';
-            document.getElementById('shift').value = log.shift;
-            document.getElementById('generator').value = log.generator;
-            const names = ['سجاد تمیمی','رضا مرادی','علی مسحنه'];
-            if (names.includes(log.operator)) {
-                document.getElementById('operator').value = log.operator;
-                document.getElementById('otherOperatorGroup').style.display = 'none';
-            } else {
-                document.getElementById('operator').value = 'سایر';
-                document.getElementById('otherOperatorGroup').style.display = 'block';
-                document.getElementById('otherOperator').value = log.operator;
-            }
-            document.getElementById('hours').value = log.hours;
-            document.getElementById('voltage').value = log.voltage;
-            document.getElementById('current').value = log.current;
-            document.getElementById('power').value = log.power;
-            document.getElementById('battery').value = log.battery;
-            document.getElementById('waterTemp').value = log.waterTemp;
-            document.getElementById('oilPressure').value = log.oilPressure;
-            document.getElementById('coilTemp').value = log.coilTemp;
-            document.getElementById('tankPercent').value = log.tankPercent;
-            if (log.cylinders) this.setCylinderData(log.cylinders);
-            if (log.status) this.setStatusData(log.status);
-            if (log.warning) document.getElementById('warningText').value = log.warning;
-            document.getElementById('btnSave').innerHTML = '<i class="fas fa-edit"></i> ذخیره ویرایش';
-            window.scrollTo({top:0, behavior:'smooth'});
-            this.showAlert('✏️ در حال ویرایش رکورد #' + id, 'info');
-        }
-
-        deleteData(id) {
-            if (!confirm('⚠️ آیا از حذف این رکورد مطمئن هستید؟')) return;
-            this.db.delete(id);
-            this.loadReports();
-            this.updateStats();
-            this.showAlert('🗑️ رکورد با موفقیت حذف شد', 'success');
-        }
-
-        clearForm() {
-            const now = new Date();
-            const hours24 = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            document.getElementById('shamsiDate').value = toPersianDate(now);
-            document.getElementById('recordTime').value = hours24 + ':' + minutes;
-            document.getElementById('shift').value = '';
-            document.getElementById('generator').value = '';
-            document.getElementById('operator').value = '';
-            document.getElementById('otherOperatorGroup').style.display = 'none';
-            document.getElementById('otherOperator').value = '';
-            document.getElementById('hours').value = '';
-            document.getElementById('voltage').value = '';
-            document.getElementById('current').value = '';
-            document.getElementById('power').value = '';
-            document.getElementById('battery').value = '';
-            document.getElementById('waterTemp').value = '';
-            document.getElementById('oilPressure').value = '';
-            document.getElementById('coilTemp').value = '';
-            document.getElementById('tankPercent').value = '';
-            for (let i=1; i<=8; i++) { document.getElementById('cL'+i).value = ''; document.getElementById('cR'+i).value = ''; }
-            this.statusValues = { radiator:'normal', fuel:'normal', oil:'normal', noise:'normal' };
-            this.updateStatusRadios();
-            document.getElementById('detailRadiator').value = '';
-            document.getElementById('detailFuel').value = '';
-            document.getElementById('detailOil').value = '';
-            document.getElementById('detailNoise').value = '';
-            document.getElementById('warningText').value = '';
-            this.editingId = null;
-            document.getElementById('btnSave').innerHTML = '<i class="fas fa-save"></i> ثبت اطلاعات';
-            document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
-            this.hideAlert();
-        }
-
-        // ============================================================
-        // خروجی JSON
-        // ============================================================
-        async exportData() {
-            const logs = this.db.getAll();
-            if (!logs.length) {
-                this.showAlert('هیچ داده‌ای برای خروجی وجود ندارد', 'danger');
-                return;
-            }
-            const jsonData = JSON.stringify(logs, null, 2);
-            const blob = new Blob([jsonData], { type: 'application/json' });
-            const fileName = `Pars_Paper_Data_${new Date().toISOString().slice(0,10)}.json`;
-            try {
-                if ('showSaveFilePicker' in window) {
-                    const handle = await window.showSaveFilePicker({
-                        suggestedName: fileName,
-                        types: [{ description: 'JSON File', accept: { 'application/json': ['.json'] } }]
-                    });
-                    const writable = await handle.createWritable();
-                    await writable.write(blob);
-                    await writable.close();
-                    this.showAlert('💾 فایل JSON با موفقیت ذخیره شد', 'success');
-                } else {
-                    const link = document.createElement('a');
-                    link.href = URL.createObjectURL(blob);
-                    link.download = fileName;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(link.href);
-                    this.showAlert('💾 فایل در پوشه دانلود ذخیره شد', 'success');
-                }
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    this.showAlert('خطا در ذخیره فایل: ' + err.message, 'danger');
-                }
-            }
-        }
-
-        // ============================================================
-        // خروجی Excel
-        // ============================================================
-        async exportExcelWithSave() {
-            const logs = this.db.getAll();
-            if (!logs.length) {
-                this.showAlert('هیچ داده‌ای برای خروجی وجود ندارد', 'danger');
-                return;
-            }
-
-            const fuelValue = this.getFuelMeterValue();
-
-            let html = `
-            <html dir="rtl">
-            <head><meta charset="UTF-8">
-            <style>
-                body { font-family: Tahoma, Arial, sans-serif; direction: rtl; }
-                table { border-collapse: collapse; width: 100%; font-size: 12px; }
-                th { background: #0f3460; color: white; padding: 8px; border: 1px solid #ccc; text-align: center; }
-                td { padding: 6px; border: 1px solid #ccc; text-align: center; vertical-align: middle; }
-                tr:nth-child(even) { background: #f8f9fa; }
-                .title { font-size: 18px; font-weight: bold; text-align: center; margin-bottom: 15px; color: #0f3460; }
-                .subtitle { text-align: center; margin-bottom: 20px; color: #666; }
-                .status-ok { color: #28a745; font-weight: bold; }
-                .status-notok { color: #dc3545; font-weight: bold; }
-                .warning-cell { background: #fff3cd; color: #856404; }
-                .fuel-meter { background: #f7971e; color: #1a1a2e; font-weight: bold; padding: 2px 12px; border-radius: 20px; display: inline-block; }
-            </style>
-            </head>
-            <body>
-                <div class="title">⚡ نیروگاه برق شرکت کاغذ پارس</div>
-                <div class="subtitle">Pars Paper Power Plant - گزارش کامل<br>آخرین رقم کنتور سوخت: <span class="fuel-meter">${fuelValue}</span></div>
-                <table>
-                    <thead><tr>
-                        <th>#</th>
-                        <th>تاریخ</th>
-                        <th>ساعت</th>
-                        <th>شیفت</th>
-                        <th>ژنراتور</th>
-                        <th>اپراتور</th>
-                        <th>ساعت کارکرد</th>
-                        <th>ولتاژ (kV)</th>
-                        <th>جریان (A)</th>
-                        <th>توان (kW)</th>
-                        <th>باتری (V)</th>
-                        <th>دمای آب (°C)</th>
-                        <th>فشار روغن (bar)</th>
-                        <th>دمای سیم پیچ (°C)</th>
-                        <th>مخزن (%)</th>
-                        <th>دمای چپ (C1-C8)</th>
-                        <th>دمای راست (C1-C8)</th>
-                        <th>رادیاتور</th>
-                        <th>مشکل رادیاتور</th>
-                        <th>نشتی سوخت</th>
-                        <th>مشکل سوخت</th>
-                        <th>نشتی روغن</th>
-                        <th>مشکل روغن</th>
-                        <th>صدای غیر عادی</th>
-                        <th>توضیح صدا</th>
-                        <th>اخطار و توضیحات</th>
-                    </tr></thead>
-                    <tbody>`;
-
-            logs.forEach((log, idx) => {
-                const s = log.status || {};
-                const radiator = s.radiator?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-                const fuel = s.fuel?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-                const oil = s.oil?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-                const noise = s.noise?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-
-                let leftTemps = [], rightTemps = [];
-                if (log.cylinders) {
-                    for (let i=1; i<=8; i++) {
-                        if (log.cylinders['L'+i]) leftTemps.push(log.cylinders['L'+i]+'°C');
-                        if (log.cylinders['R'+i]) rightTemps.push(log.cylinders['R'+i]+'°C');
-                    }
-                }
-                const leftStr = leftTemps.length ? leftTemps.join(' | ') : '-';
-                const rightStr = rightTemps.length ? rightTemps.join(' | ') : '-';
-
-                html += `<tr>
-                    <td>${idx+1}</td>
-                    <td>${log.shamsiDate || log.date || '-'}</td>
-                    <td>${log.time || '-'}</td>
-                    <td>${log.shift}</td>
-                    <td>${log.generator}</td>
-                    <td>${log.operator}</td>
-                    <td>${log.hours}</td>
-                    <td>${log.voltage}</td>
-                    <td>${log.current}</td>
-                    <td><strong>${log.power}</strong></td>
-                    <td>${log.battery}</td>
-                    <td>${log.waterTemp}</td>
-                    <td>${log.oilPressure}</td>
-                    <td>${log.coilTemp}</td>
-                    <td><strong>${log.tankPercent}%</strong></td>
-                    <td style="font-size:10px;">${leftStr}</td>
-                    <td style="font-size:10px;">${rightStr}</td>
-                    <td class="${s.radiator?.value === 'ok' ? 'status-ok' : 'status-notok'}">${radiator}</td>
-                    <td>${s.radiator?.detail || '-'}</td>
-                    <td class="${s.fuel?.value === 'ok' ? 'status-ok' : 'status-notok'}">${fuel}</td>
-                    <td>${s.fuel?.detail || '-'}</td>
-                    <td class="${s.oil?.value === 'ok' ? 'status-ok' : 'status-notok'}">${oil}</td>
-                    <td>${s.oil?.detail || '-'}</td>
-                    <td class="${s.noise?.value === 'ok' ? 'status-ok' : 'status-notok'}">${noise}</td>
-                    <td>${s.noise?.detail || '-'}</td>
-                    <td class="warning-cell">${log.warning || '-'}</td>
-                </tr>`;
-            });
-
-            html += `</tbody></table>
-                <div style="margin-top:20px; text-align:center; color:#999; font-size:11px;">
-                    تولید شده توسط نیروگاه برق شرکت کاغذ پارس - نسخه 15.0<br>
-                    آخرین رقم کنتور سوخت: <strong>${fuelValue}</strong>
-                </div>
-            </body></html>`;
-
-            const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-            const fileName = `Pars_Paper_${new Date().toISOString().slice(0,10)}.xls`;
-
-            try {
-                if ('showSaveFilePicker' in window) {
-                    const handle = await window.showSaveFilePicker({
-                        suggestedName: fileName,
-                        types: [{ description: 'Excel File', accept: { 'application/vnd.ms-excel': ['.xls'] } }]
-                    });
-                    const writable = await handle.createWritable();
-                    await writable.write(blob);
-                    await writable.close();
-                    this.showAlert('📊 فایل اکسل با موفقیت ذخیره شد', 'success');
-                } else {
-                    const link = document.createElement('a');
-                    link.href = URL.createObjectURL(blob);
-                    link.download = fileName;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(link.href);
-                    this.showAlert('📊 فایل در پوشه دانلود ذخیره شد', 'success');
-                }
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    this.showAlert('خطا در ذخیره فایل: ' + err.message, 'danger');
-                }
-            }
-        }
-
-        // ============================================================
-        // خروجی تصویر ستونی
-        // ============================================================
-        showImageDialog() {
-            const today = toPersianDate(new Date());
-            document.getElementById('imgDateFrom').value = today;
-            document.getElementById('imgDateTo').value = today;
-            document.getElementById('imgTimeFrom').value = '00:00';
-            document.getElementById('imgTimeTo').value = '23:59';
-            document.getElementById('imageModal').classList.add('active');
-            document.body.style.overflow = 'hidden';
-        }
-
-        closeImageModal() {
-            document.getElementById('imageModal').classList.remove('active');
-            document.body.style.overflow = '';
-        }
-
-        closeImagePreview() {
-            document.getElementById('image-preview-container').classList.remove('active');
-            document.body.style.overflow = '';
-            this.capturedImageData = null;
-        }
-
-        async generateImage() {
-            const dateFrom = document.getElementById('imgDateFrom').value.trim();
-            const dateTo = document.getElementById('imgDateTo').value.trim();
-            const timeFrom = document.getElementById('imgTimeFrom').value;
-            const timeTo = document.getElementById('imgTimeTo').value;
-            const quality = parseInt(document.getElementById('imgQuality').value) || 2;
-
-            if (!dateFrom || !isValidPersianDate(dateFrom)) {
-                this.showAlert('تاریخ شروع معتبر وارد کنید (1400/01/01)', 'danger');
-                document.getElementById('imgDateFrom').classList.add('error');
-                return;
-            }
-            document.getElementById('imgDateFrom').classList.remove('error');
-
-            if (!dateTo || !isValidPersianDate(dateTo)) {
-                this.showAlert('تاریخ پایان معتبر وارد کنید (1400/01/01)', 'danger');
-                document.getElementById('imgDateTo').classList.add('error');
-                return;
-            }
-            document.getElementById('imgDateTo').classList.remove('error');
-
-            const logs = this.db.getAll();
-            let filtered = logs.filter(log => {
-                const logDate = log.shamsiDate || '';
-                const logTime = log.time || '00:00';
-                if (logDate < dateFrom || logDate > dateTo) return false;
-                if (logDate === dateFrom && logTime < timeFrom) return false;
-                if (logDate === dateTo && logTime > timeTo) return false;
-                return true;
-            });
-
-            if (!filtered.length) {
-                this.showAlert(`هیچ داده‌ای در بازه ${dateFrom} تا ${dateTo} با ساعت ${timeFrom} تا ${timeTo} وجود ندارد`, 'danger');
-                return;
-            }
-
-            const grouped = {};
-            filtered.forEach(log => {
-                const key = log.shamsiDate + '_' + log.shift;
-                if (!grouped[key]) grouped[key] = [];
-                grouped[key].push(log);
-            });
-            const sortedKeys = Object.keys(grouped).sort();
-
-            const reportContainer = document.getElementById('report-content');
-            const fuelValue = this.getFuelMeterValue();
-            let html = `
-                <div class="report-header">
-                    <h1>⚡ نیروگاه برق شرکت کاغذ پارس</h1>
-                    <div class="sub">Pars Paper Power Plant - گزارش جامع (ستونی)</div>
-                    <div class="range">
-                        بازه: ${dateFrom} (از ${timeFrom}) تا ${dateTo} (تا ${timeTo})
-                        <br><span style="font-size:13px;color:#6c757d;">تعداد رکوردها: ${filtered.length}</span>
-                        <br><span style="font-size:13px;color:#0f3460;font-weight:bold;">آخرین رقم کنتور سوخت: ${fuelValue}</span>
-                    </div>
-                </div>
-            `;
-
-            const shiftNames = { A: 'شیفت A', B: 'شیفت B', C: 'شیفت C' };
-            const fields = [
-                { key: 'id', label: '#' },
-                { key: 'shamsiDate', label: 'تاریخ' },
-                { key: 'time', label: 'ساعت' },
-                { key: 'shift', label: 'شیفت' },
-                { key: 'generator', label: 'ژنراتور' },
-                { key: 'operator', label: 'اپراتور' },
-                { key: 'hours', label: 'ساعت کارکرد' },
-                { key: 'voltage', label: 'ولتاژ (kV)' },
-                { key: 'current', label: 'جریان (A)' },
-                { key: 'power', label: 'توان (kW)' },
-                { key: 'battery', label: 'باتری (V)' },
-                { key: 'waterTemp', label: 'دمای آب (°C)' },
-                { key: 'oilPressure', label: 'فشار روغن (bar)' },
-                { key: 'coilTemp', label: 'دمای سیم پیچ (°C)' },
-                { key: 'tankPercent', label: 'مخزن (%)' },
-                { key: 'cylLeft', label: 'دمای چپ (C1-C8)' },
-                { key: 'cylRight', label: 'دمای راست (C1-C8)' },
-                { key: 'radiator', label: 'رادیاتور' },
-                { key: 'radiatorDetail', label: 'توضیح رادیاتور' },
-                { key: 'fuel', label: 'نشتی سوخت' },
-                { key: 'fuelDetail', label: 'توضیح سوخت' },
-                { key: 'oil', label: 'نشتی روغن' },
-                { key: 'oilDetail', label: 'توضیح روغن' },
-                { key: 'noise', label: 'صدای غیر عادی' },
-                { key: 'noiseDetail', label: 'توضیح صدا' },
-                { key: 'warning', label: 'اخطار و توضیحات' }
-            ];
-
-            let totalRecords = 0;
-
-            sortedKeys.forEach(key => {
-                const items = grouped[key];
-                const [date, shift] = key.split('_');
-                totalRecords += items.length;
-                items.sort((a, b) => (a.time || '00:00').localeCompare(b.time || '00:00'));
-
-                html += `<div class="shift-title">📌 ${shiftNames[shift] || shift} - تاریخ ${date} (${items.length} رکورد)</div>`;
-
-                html += `<table class="report-table">
-                    <thead>
-                        <tr>
-                            <th class="label-cell">فیلد</th>`;
-                items.forEach((log, idx) => {
-                    html += `<th>رکورد ${idx+1}</th>`;
-                });
-                html += `</tr>
-                    </thead>
-                    <tbody>`;
-
-                fields.forEach(field => {
-                    html += `<tr><td class="label-cell">${field.label}</td>`;
-                    items.forEach(log => {
-                        let value = '';
-                        switch (field.key) {
-                            case 'id': value = log.id || '-'; break;
-                            case 'shamsiDate': value = log.shamsiDate || log.date || '-'; break;
-                            case 'time': value = log.time || '-'; break;
-                            case 'shift': value = log.shift || '-'; break;
-                            case 'generator': value = log.generator || '-'; break;
-                            case 'operator': value = log.operator || '-'; break;
-                            case 'hours': value = log.hours || '0'; break;
-                            case 'voltage': value = log.voltage || '0'; break;
-                            case 'current': value = log.current || '0'; break;
-                            case 'power': value = `<strong>${log.power || '0'}</strong>`; break;
-                            case 'battery': value = log.battery || '0'; break;
-                            case 'waterTemp': value = log.waterTemp || '0'; break;
-                            case 'oilPressure': value = log.oilPressure || '0'; break;
-                            case 'coilTemp': value = log.coilTemp || '0'; break;
-                            case 'tankPercent': value = `<strong>${log.tankPercent || '0'}%</strong>`; break;
-                            case 'cylLeft': {
-                                let temps = [];
-                                if (log.cylinders) {
-                                    for (let i=1; i<=8; i++) {
-                                        if (log.cylinders['L'+i]) temps.push(log.cylinders['L'+i]+'°C');
-                                    }
-                                }
-                                value = temps.length ? temps.join('|') : '-';
-                                break;
-                            }
-                            case 'cylRight': {
-                                let temps = [];
-                                if (log.cylinders) {
-                                    for (let i=1; i<=8; i++) {
-                                        if (log.cylinders['R'+i]) temps.push(log.cylinders['R'+i]+'°C');
-                                    }
-                                }
-                                value = temps.length ? temps.join('|') : '-';
-                                break;
-                            }
-                            case 'radiator': {
-                                const s = log.status || {};
-                                value = s.radiator?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-                                break;
-                            }
-                            case 'radiatorDetail': {
-                                const s = log.status || {};
-                                value = s.radiator?.detail || '-';
-                                break;
-                            }
-                            case 'fuel': {
-                                const s = log.status || {};
-                                value = s.fuel?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-                                break;
-                            }
-                            case 'fuelDetail': {
-                                const s = log.status || {};
-                                value = s.fuel?.detail || '-';
-                                break;
-                            }
-                            case 'oil': {
-                                const s = log.status || {};
-                                value = s.oil?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-                                break;
-                            }
-                            case 'oilDetail': {
-                                const s = log.status || {};
-                                value = s.oil?.detail || '-';
-                                break;
-                            }
-                            case 'noise': {
-                                const s = log.status || {};
-                                value = s.noise?.value === 'ok' ? '✅ نرمال' : '❌ غیر نرمال';
-                                break;
-                            }
-                            case 'noiseDetail': {
-                                const s = log.status || {};
-                                value = s.noise?.detail || '-';
-                                break;
-                            }
-                            case 'warning': value = log.warning || '-'; break;
-                            default: value = '-';
-                        }
-                        html += `<td>${value}</td>`;
-                    });
-                    html += `</tr>`;
-                });
-
-                const avgPowerAll = (items.reduce((s, l) => s + parseFloat(l.power || 0), 0) / items.length).toFixed(1);
-                const avgTankAll = (items.reduce((s, l) => s + parseFloat(l.tankPercent || 0), 0) / items.length).toFixed(1);
-                const avgWaterAll = (items.reduce((s, l) => s + parseFloat(l.waterTemp || 0), 0) / items.length).toFixed(1);
-                const avgOilAll = (items.reduce((s, l) => s + parseFloat(l.oilPressure || 0), 0) / items.length).toFixed(1);
-                const avgVoltageAll = (items.reduce((s, l) => s + parseFloat(l.voltage || 0), 0) / items.length).toFixed(1);
-                const avgCurrentAll = (items.reduce((s, l) => s + parseFloat(l.current || 0), 0) / items.length).toFixed(1);
-                const avgBatteryAll = (items.reduce((s, l) => s + parseFloat(l.battery || 0), 0) / items.length).toFixed(1);
-                const avgCoilAll = (items.reduce((s, l) => s + parseFloat(l.coilTemp || 0), 0) / items.length).toFixed(1);
-                html += `<tr class="avg-row"><td class="label-cell">📊 میانگین</td>`;
-                items.forEach(() => {
-                    html += `<td>توان:${avgPowerAll} kW / مخزن:${avgTankAll}% / ولتاژ:${avgVoltageAll}kV / جریان:${avgCurrentAll}A / باتری:${avgBatteryAll}V</td>`;
-                });
-                html += `</tr>`;
-
-                html += `</tbody></table>`;
-            });
-
-            html += `<div style="margin-top:15px;padding:10px;background:#f8f9fa;border-radius:8px;text-align:center;font-weight:bold;font-size:14px;">
-                مجموع رکوردها: ${totalRecords} &nbsp;|&nbsp; آخرین رقم کنتور سوخت: ${fuelValue}
-            </div>`;
-
-            html += `<div class="report-footer">
-                گزارش تولید شده توسط نیروگاه برق شرکت کاغذ پارس - ${new Date().toLocaleDateString('fa-IR')}
-            </div>`;
-
-            reportContainer.innerHTML = html;
-            reportContainer.style.display = 'block';
-
-            const totalCols = filtered.length + 1;
-            const colWidth = 140;
-            const totalWidth = totalCols * colWidth + 50;
-            const contentWidth = Math.max(totalWidth, 1300);
-            const contentHeight = reportContainer.scrollHeight + 50;
-
-            const btn = document.getElementById('imgGenerateBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال تولید...';
-
-            try {
-                const canvas = await html2canvas(reportContainer, {
-                    scale: quality,
-                    useCORS: true,
-                    backgroundColor: '#ffffff',
-                    logging: false,
-                    allowTaint: true,
-                    width: contentWidth,
-                    height: contentHeight,
-                    windowWidth: contentWidth,
-                    windowHeight: contentHeight,
-                    onclone: (clonedDoc) => {
-                        const el = clonedDoc.getElementById('report-content');
-                        if (el) {
-                            el.style.width = contentWidth + 'px';
-                            el.style.height = contentHeight + 'px';
-                            el.style.overflow = 'hidden';
-                        }
-                    }
-                });
-
-                const imageData = canvas.toDataURL('image/png');
-                this.capturedImageData = {
-                    png: imageData,
-                    jpeg: canvas.toDataURL('image/jpeg', 0.95)
-                };
-
-                document.getElementById('previewImage').src = imageData;
-                document.getElementById('image-preview-container').classList.add('active');
-                document.body.style.overflow = 'hidden';
-
-                this.closeImageModal();
-                this.showAlert('✅ تصویر ستونی با کیفیت بالا تولید شد', 'success');
-            } catch (err) {
-                console.error('Image capture error:', err);
-                this.showAlert('خطا در تولید تصویر: ' + err.message, 'danger');
-            } finally {
-                reportContainer.style.display = 'none';
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-image"></i> تولید تصویر';
-            }
-        }
-
-        downloadImage(format = 'png') {
-            if (!this.capturedImageData) {
-                this.showAlert('ابتدا تصویر را تولید کنید', 'warning');
-                return;
-            }
-
-            const link = document.createElement('a');
-            if (format === 'png') {
-                link.download = `Pars_Paper_Report_${new Date().toISOString().slice(0,10)}.png`;
-                link.href = this.capturedImageData.png;
-            } else {
-                link.download = `Pars_Paper_Report_${new Date().toISOString().slice(0,10)}.jpg`;
-                link.href = this.capturedImageData.jpeg;
-            }
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            this.showAlert(`📷 تصویر با فرمت ${format.toUpperCase()} دانلود شد`, 'success');
-        }
-
-        printReport() { window.print(); }
-
-        showAlert(msg, type='success') {
-            const el = document.getElementById('alert');
-            el.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':type==='danger'?'fa-times-circle':type==='warning'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${msg}`;
-            el.className = `alert alert-${type}`;
-            el.style.display = 'flex';
-            el.scrollIntoView({behavior:'smooth', block:'center'});
-            clearTimeout(this.alertTimeout);
-            this.alertTimeout = setTimeout(() => this.hideAlert(), 6000);
-        }
-        hideAlert() {
-            const el = document.getElementById('alert');
-            el.style.display = 'none';
-            el.className = 'alert';
-            clearTimeout(this.alertTimeout);
-        }
-
-        closeModal() {
-            document.getElementById('detailModal').classList.remove('active');
-            document.body.style.overflow = '';
+    
+    async save(logs) {
+        localStorage.setItem(this.localKey, JSON.stringify(logs));
+    }
+}
+
+const db = new CloudDatabase();
+
+// ============================================================
+// توابع تاریخ شمسی
+// ============================================================
+function toPersianDate(date) {
+    if (!date || isNaN(date.getTime())) date = new Date();
+    let gY = date.getFullYear(), gM = date.getMonth(), gD = date.getDate();
+    let jY = gY - 621;
+    let jM = 0, jD = 0;
+    const gDaysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const jDaysInMonth = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
+    let gDayOfYear = 0;
+    for (let i = 0; i < gM; i++) {
+        gDayOfYear += gDaysInMonth[i];
+        if (i === 1 && (gY % 4 === 0 && (gY % 100 !== 0 || gY % 400 === 0))) {
+            gDayOfYear += 1;
         }
     }
+    gDayOfYear += gD;
+    let jDayOfYear = gDayOfYear - 79;
+    if (jDayOfYear < 1) {
+        jY -= 1;
+        jDayOfYear += 365;
+        if (jY % 4 === 0 && (jY % 100 !== 0 || jY % 400 === 0)) {
+            jDayOfYear += 1;
+        }
+    }
+    for (let i = 0; i < 12; i++) {
+        if (jDayOfYear <= jDaysInMonth[i]) {
+            jM = i + 1;
+            jD = jDayOfYear;
+            break;
+        }
+        jDayOfYear -= jDaysInMonth[i];
+    }
+    return jY + '/' + String(jM).padStart(2, '0') + '/' + String(jD).padStart(2, '0');
+}
 
-    const app = new PowerPlantApp();
-    window.app = app;
+function isValidPersianDate(str) {
+    if (!/^\d{4}\/\d{2}\/\d{2}$/.test(str)) return false;
+    let [y, m, d] = str.split('/').map(Number);
+    if (y < 1300 || y > 1450 || m < 1 || m > 12) return false;
+    const dim = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
+    return d >= 1 && d <= dim[m - 1];
+}
+
+// ============================================================
+// توابع اصلی
+// ============================================================
+async function saveData() {
+    const shamsiDate = document.getElementById('shamsiDate').value.trim();
+    const recordTime = document.getElementById('recordTime').value;
+    const shift = document.getElementById('shift').value;
+    const generator = document.getElementById('generator').value;
+    const operator = document.getElementById('operator').value;
+    const power = document.getElementById('power').value || '0';
+    const status = document.getElementById('status').value;
+    const description = document.getElementById('description').value;
+
+    if (!shamsiDate || !isValidPersianDate(shamsiDate)) {
+        alert('⚠️ تاریخ معتبر وارد کنید (مثال: 1400/01/01)');
+        return;
+    }
+    if (!recordTime) {
+        alert('⚠️ لطفاً ساعت را وارد کنید');
+        return;
+    }
+
+    const data = {
+        shamsiDate,
+        time: recordTime,
+        shift,
+        generator,
+        operator,
+        power,
+        status,
+        description,
+        date: new Date().toLocaleDateString('en-US')
+    };
+
+    await db.insert(data);
+    alert('✅ اطلاعات با موفقیت ثبت شد');
+    loadRecords();
+    updateStats();
+}
+
+async function loadRecords() {
+    const logs = await db.getAll();
+    const container = document.getElementById('recordsTable');
+    
+    if (logs.length === 0) {
+        container.innerHTML = '<p style="color:#6c757d;text-align:center;padding:30px;">📭 هنوز داده‌ای ثبت نشده</p>';
+        return;
+    }
+
+    let html = `<table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>تاریخ</th>
+                <th>ساعت</th>
+                <th>شیفت</th>
+                <th>ژنراتور</th>
+                <th>اپراتور</th>
+                <th>توان</th>
+                <th>وضعیت</th>
+            </tr>
+        </thead>
+        <tbody>`;
+
+    logs.forEach((log, idx) => {
+        const st = log.status === 'normal' ? 
+            '<span class="status-ok">✅ نرمال</span>' : 
+            '<span class="status-notok">❌ غیر نرمال</span>';
+        html += `<tr>
+            <td>${idx + 1}</td>
+            <td>${log.shamsiDate || '-'}</td>
+            <td>${log.time || '-'}</td>
+            <td>${log.shift}</td>
+            <td>${log.generator}</td>
+            <td><strong>${log.operator}</strong></td>
+            <td><strong>${log.power}</strong></td>
+            <td>${st}</td>
+        </tr>`;
+    });
+
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+}
+
+async function updateStats() {
+    const logs = await db.getAll();
+    
+    document.getElementById('statTotal').textContent = logs.length;
+    
+    let totalPower = 0;
+    logs.forEach(log => {
+        totalPower += parseFloat(log.power || 0);
+    });
+    document.getElementById('statPower').textContent = logs.length ? (totalPower / logs.length).toFixed(1) : '0';
+    
+    const operators = new Set(logs.map(l => l.operator));
+    document.getElementById('statOperator').textContent = operators.size;
+    
+    const alerts = logs.filter(l => l.status === 'abnormal');
+    document.getElementById('statAlerts').textContent = alerts.length;
+}
+
+// ============================================================
+// راه‌اندازی اولیه
+// ============================================================
+async function init() {
+    const today = toPersianDate(new Date());
+    const now = new Date();
+    document.getElementById('shamsiDate').value = today;
+    document.getElementById('recordTime').value = 
+        String(now.getHours()).padStart(2, '0') + ':' + 
+        String(now.getMinutes()).padStart(2, '0');
+    
+    await loadRecords();
+    await updateStats();
+}
+
+init();
 </script>
 </body>
 </html>
